@@ -2,9 +2,11 @@
 /**
  * Page orchestration: track how far each screen has scrolled in (drives the 3D poses), reveal text,
  * smooth-scroll and snap gently to screens and deck steps, and keep in-page links on the same eased scroll.
+ * Touch devices skip the smooth scrolling and snap natively with CSS scroll-snap instead.
  */
 const { $gsap, $ScrollTrigger } = useNuxtApp()
 const cleanups: Array<() => void> = []
+const snapLayer = ref<HTMLElement>()
 
 function snapPoints(sections: HTMLElement[]) {
   const pts: number[] = [], sy = scrollY, t = stage.deck.trigger, n = stage.deck.count
@@ -74,6 +76,27 @@ onMounted(() => {
       const onScroll = () => { clearTimeout(timer); timer = setTimeout(settle, 160) }
       lenis.on('scroll', onScroll)
       cleanups.push(() => { clearTimeout(timer); lenis.off('scroll', onScroll) })
+    } else if (isTouchPrimary()) {
+      // Phones: the browser scrolls and the browser snaps. A JS snap that starts while the finger's
+      // momentum is still running fights it, so instead we lay invisible snap targets at the same
+      // points (screens and deck steps) and let CSS proximity snapping do the rest.
+      const root = document.documentElement
+      root.classList.add('snap-native')
+      const placeSnaps = () => {
+        const layer = snapLayer.value
+        if (!layer) return
+        layer.replaceChildren(...snapPoints(sections).map((y) => {
+          const d = document.createElement('div')
+          d.className = 'absolute inset-x-0 h-px snap-start'
+          d.style.top = `${Math.round(y)}px`
+          return d
+        }))
+      }
+      $ScrollTrigger.addEventListener('refresh', placeSnaps)
+      // No scrolling behind the loading screen.
+      root.style.overflow = 'hidden'
+      pageReady.then(() => { root.style.overflow = '' })
+      cleanups.push(() => { $ScrollTrigger.removeEventListener('refresh', placeSnaps); root.classList.remove('snap-native'); root.style.overflow = '' })
     }
   }
 
@@ -90,8 +113,16 @@ onMounted(() => {
   cleanups.push(() => document.removeEventListener('click', onClick))
 
   const refresh = () => $ScrollTrigger.refresh()
-  addEventListener('resize', refresh)
-  cleanups.push(() => removeEventListener('resize', refresh))
+  // Recalculate on real resizes only. On phones the address bar changes the height by ~50-120px as
+  // you scroll; refreshing for that re-measures the pinned deck mid-scroll and makes the page jump.
+  let lastW = innerWidth, lastH = innerHeight
+  const onResize = () => {
+    if (innerWidth === lastW && Math.abs(innerHeight - lastH) < 150) return
+    lastW = innerWidth; lastH = innerHeight
+    refresh()
+  }
+  addEventListener('resize', onResize)
+  cleanups.push(() => removeEventListener('resize', onResize))
   document.fonts?.ready.then(refresh)
   requestAnimationFrame(refresh)
 })
@@ -102,6 +133,7 @@ onBeforeUnmount(() => cleanups.forEach(f => f()))
 <template>
   <div>
     <DitherStage />
+    <div ref="snapLayer" aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-0" />
     <SiteHeader />
     <main class="relative z-[1] text-ink">
       <HeroSection />

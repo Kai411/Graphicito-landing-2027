@@ -45,16 +45,22 @@ onMounted(() => {
   // Size from the canvas's own CSS box, not innerWidth: innerWidth includes a classic scrollbar,
   // which would stretch the image and push the glass lens off its panel.
   let box = cv.getBoundingClientRect()
-  const size = () => {
+  // Resizing a canvas wipes it, so only touch the backing store when the pixel size really changes,
+  // and redraw in the same task so a blank frame never reaches the screen. The canvas is sized to the
+  // large viewport (h-lvh), so a phone's address bar sliding in and out doesn't resize it at all.
+  const size = (redraw = true) => {
     res = Math.max(0.5, res)
     box = cv.getBoundingClientRect()
-    cv.width = Math.max(1, Math.round(box.width * res)); cv.height = Math.max(1, Math.round(box.height * res))
-    cell = Math.max(1, Math.round(2 * res)); gl.viewport(0, 0, cv.width, cv.height)
     stacked = isStackedLayout()
+    const w = Math.max(1, Math.round(box.width * res)), h = Math.max(1, Math.round(box.height * res))
+    if (w === cv.width && h === cv.height) return
+    cv.width = w; cv.height = h
+    cell = Math.max(1, Math.round(2 * res)); gl.viewport(0, 0, w, h)
     stage.glass.forEach(g => radii.delete(g.el))
+    if (redraw && ready) draw(performance.now())
   }
-  size()
-  addEventListener('resize', size)
+  let ready = false
+  size(false)
   const ro = new ResizeObserver(() => size())
   ro.observe(cv)
 
@@ -102,14 +108,7 @@ onMounted(() => {
   let last = t0, slow = 0, frames = 0, firstFrame = false
   // Draw on GSAP's ticker, after Lenis (which is queued first) has scrolled the page this frame,
   // so glass rectangles are read at the same position the browser paints the panels.
-  const frame = () => {
-    const now = performance.now()
-    const dt = Math.min(0.05, (now - last) / 1000); last = now
-    if (document.hidden || covered()) return
-    computeTarget()
-    const a = still ? 1 : 1 - Math.exp(-dt * 7)
-    STAGE_KEYS.forEach(k => { cur[k] += (tgt[k] - cur[k]) * a })
-    mx += (tx - mx) * (still ? 1 : 0.05); my += (ty - my) * (still ? 1 : 0.05)
+  const draw = (now: number) => {
     gl.uniform2f(u.R, cv.width, cv.height)
     gl.uniform1f(u.T, still ? 2 : (now - t0) / 1000)
     gl.uniform2f(u.M, mx, my)
@@ -120,16 +119,27 @@ onMounted(() => {
     gl.uniform3fv(u.PAPER, palette.paper); gl.uniform3fv(u.RED, palette.brand); gl.uniform3fv(u.STEEL, palette.steel)
     uploadGlass()
     gl.drawArrays(gl.TRIANGLES, 0, 3)
-    if (!firstFrame) { firstFrame = true; loader.done('stage') }
-    // Adaptive resolution: step down when more than half of the last 90 frames ran slow.
-    frames++; if (dt > 0.026) slow++
-    if (frames === 90) { if (slow > 45 && res > 0.5) { res *= 0.8; size() } frames = 0; slow = 0 }
   }
+  const frame = () => {
+    const now = performance.now()
+    const dt = Math.min(0.05, (now - last) / 1000); last = now
+    if (document.hidden || covered()) return
+    // Adaptive resolution: step down when more than half of the last 90 frames ran slow. Resize
+    // before drawing, never after, so the frame that's painted is never a freshly cleared canvas.
+    frames++; if (dt > 0.026) slow++
+    if (frames === 90) { if (slow > 45 && res > 0.5) { res *= 0.8; size(false) } frames = 0; slow = 0 }
+    computeTarget()
+    const a = still ? 1 : 1 - Math.exp(-dt * 7)
+    STAGE_KEYS.forEach(k => { cur[k] += (tgt[k] - cur[k]) * a })
+    mx += (tx - mx) * (still ? 1 : 0.05); my += (ty - my) * (still ? 1 : 0.05)
+    draw(now)
+    if (!firstFrame) { firstFrame = true; loader.done('stage') }
+  }
+  ready = true
   $gsap.ticker.add(frame)
 
   stop = () => {
     $gsap.ticker.remove(frame)
-    removeEventListener('resize', size)
     ro.disconnect()
     removeEventListener('pointermove', onPointer)
   }
@@ -138,5 +148,5 @@ onBeforeUnmount(() => stop())
 </script>
 
 <template>
-  <canvas ref="canvas" aria-hidden="true" class="pointer-events-none fixed inset-0 z-0 block size-full [image-rendering:pixelated]" />
+  <canvas ref="canvas" aria-hidden="true" class="pointer-events-none fixed inset-x-0 top-0 z-0 block h-lvh w-full [image-rendering:pixelated]" />
 </template>

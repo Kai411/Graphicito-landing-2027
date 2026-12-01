@@ -58,6 +58,9 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Touch devices: native proximity snapping to the targets index.vue lays out */
+html.snap-native { scroll-snap-type: y proximity; }
+
 /* Lenis smooth scrolling (from lenis/dist/lenis.css) */
 html.lenis, html.lenis body { height: auto; }
 .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
