@@ -4,7 +4,7 @@
   publish = ".output/public"
 
 [build.environment]
-  # Nuxt 4.7 needs Node 20.19+ or 22.12+.
+  # Nuxt 4.7 needs Node 22.22+ (or 24.15+). "22" picks the latest 22.x.
   NODE_VERSION = "22"
 
 # Hashed build assets never change, so let browsers keep them.
