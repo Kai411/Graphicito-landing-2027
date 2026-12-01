@@ -8,8 +8,10 @@ export function isStackedLayout(): boolean {
   return import.meta.client && (window.innerWidth < 768 || window.innerWidth / window.innerHeight < 0.95)
 }
 
-/** Smoothly scroll the window to a y position with GSAP, so it cooperates with snapping. */
+/** Eased scroll to a y position. Uses Lenis when smooth scrolling is on, so the two never fight. */
 export function scrollToY(y: number, duration = 1.1) {
+  const lenis = getLenis()
+  if (lenis) { lenis.scrollTo(y, { duration, easing: easeInOutCubic }); return }
   const { $gsap } = useNuxtApp()
   if (prefersReducedMotion() || !$gsap) { window.scrollTo(0, y); return }
   const proxy = { y: window.scrollY }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Page orchestration: track how far each screen has scrolled in (drives the 3D poses), reveal text,
- * snap gently to screens and deck steps, and keep in-page links on the same eased scroll.
+ * smooth-scroll and snap gently to screens and deck steps, and keep in-page links on the same eased scroll.
  */
 const { $gsap, $ScrollTrigger } = useNuxtApp()
 const cleanups: Array<() => void> = []
@@ -42,22 +42,35 @@ onMounted(() => {
       if (items.length) $gsap.from(items, { y: 32, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: s, start: 'top 65%', toggleActions: 'play none none reverse' } })
     })
 
-    // Slow, eased snapping to each screen and each deck step, only when already close to one.
-    const snap = $ScrollTrigger.create({
-      start: 0, end: 'max',
-      snap: {
-        snapTo: (v: number) => {
-          const max = $ScrollTrigger.maxScroll(window)
-          if (!max) return v
-          const y = v * max
-          let best = 0, bd = Infinity
-          for (const p of snapPoints(sections)) { const d = Math.abs(p - y); if (d < bd) { bd = d; best = p } }
-          return bd > innerHeight * 0.45 ? v : Math.min(1, Math.max(0, best / max))
-        },
-        duration: { min: 0.9, max: 1.6 }, delay: 0.12, ease: 'power2.inOut', inertia: false,
-      },
-    })
-    cleanups.push(() => snap.kill())
+    // Smooth wheel scrolling, then a slow eased snap once the scroll comes to rest. The snap follows
+    // the direction you were going: one deliberate gesture moves to the next screen or deck step.
+    // Inside a screen taller than the viewport it leaves you free until the next one is in view.
+    // Runs off Lenis's scroll events, which also fire for native touch scrolling.
+    cleanups.push(startSmoothScroll())
+    const lenis = getLenis()
+    if (lenis) {
+      let timer: ReturnType<typeof setTimeout> | undefined
+      let rest = lenis.scroll
+      const settle = () => {
+        const y = lenis.scroll, moved = y - rest, vh = innerHeight
+        const pts = snapPoints(sections)
+        const ahead = moved >= 0 ? pts.filter(p => p > y + 1).sort((a, b) => a - b)[0] : pts.filter(p => p < y - 1).sort((a, b) => b - a)[0]
+        const behind = moved >= 0 ? pts.filter(p => p <= y + 1).sort((a, b) => b - a)[0] : pts.filter(p => p >= y - 1).sort((a, b) => a - b)[0]
+        let target: number | undefined
+        if (Math.abs(moved) > 40 && ahead !== undefined && Math.abs(ahead - y) < vh * 0.9) target = ahead
+        else if (behind !== undefined && Math.abs(behind - y) < vh * 0.25) target = behind
+        if (target === undefined || Math.abs(target - y) < 2) { rest = y; return }
+        const to = target
+        lenis.scrollTo(to, {
+          duration: Math.min(1.6, Math.max(0.9, (Math.abs(to - y) / vh) * 2.4)),
+          easing: easeInOutCubic,
+          onComplete: () => { rest = to },
+        })
+      }
+      const onScroll = () => { clearTimeout(timer); timer = setTimeout(settle, 160) }
+      lenis.on('scroll', onScroll)
+      cleanups.push(() => { clearTimeout(timer); lenis.off('scroll', onScroll) })
+    }
   }
 
   // In-page links use the same eased scroll as snapping, so the two never fight.
