@@ -1,3 +1,40 @@
-# Graphicito landing 2027
+# Graphicito site (Nuxt 4 + Tailwind v4)
 
-Revamped graphicito.com landing site.
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run generate   # static, prerendered site in .output/public
+```
+
+## Where things live
+
+- `app/data/site.ts` holds all copy, the project list and service motions. Edit text here, not in components.
+- `public/images/work/` holds portfolio screenshots. Set `image` and `focus` (CSS object-position) per project in `site.ts`. A project with no image shows a dithered stand-in marked "Stand-in image".
+- `app/assets/css/tokens.css` has the colour tokens. Carmine Proof is light, Oxide Night is dark, and both follow the system setting with a toggle.
+- `app/assets/css/main.css` maps the tokens into Tailwind (`bg-paper`, `text-brand`, `text-h2`, ...). It also defines the `stacked:` variant (narrow or portrait) and the `deck:` variant (pinned work deck active).
+
+## Components
+
+| Folder | Components |
+| --- | --- |
+| `layout/` | `SiteHeader`, `ThemeToggle` (light/dark switch with dithered pixel icons from `utils/pixelIcons.ts`), `SiteFooter` |
+| `ui/` | `ScreenSection` (full-screen snap section, `ground` for solid red/dark screens), `LiquidGlass`, `BaseButton`, `CopyEmail`, `StatCounter`, `TerminalLog` |
+| `stage/` | `DitherStage`, the fixed WebGL scene (raymarched device stack, real shading plus ordered dither) |
+| `work/` | `ProjectCard`, `DitherImage` |
+| `sections/` | `HeroSection`, `WorkSection` (pinned 3D deck), `ServicesSection`, `InfraSection`, `BuilduoSection`, `ContactSection` |
+
+`pages/index.vue` wires scroll progress (which drives the 3D poses), reveals, eased snapping and in-page links. The poses per section are in `composables/useStage.ts`.
+
+## Liquid glass
+
+The glass is real refraction, not `backdrop-filter`. Each `LiquidGlass` registers its element. `DitherStage` passes up to 4 panel rectangles to the shader (`utils/stageShader.ts`). Inside a panel, the scene and its dither grid are sampled through a lens: the centre magnifies, the rim bends light outward, the view is lightened for legibility, and a specular rim is lit from the top-left. CSS adds only the edge highlight and the shadow. Without WebGL, or with reduced transparency, panels fall back to a solid tint.
+
+`<LiquidGlass mobile-only>` shows glass only in the stacked (mobile/portrait) layout, where text sits over the 3D object.
+
+## Motion and accessibility
+
+GSAP and ScrollTrigger are bundled and provided by `plugins/gsap.client.ts`. With `prefers-reduced-motion`, the deck becomes a plain grid, snapping and reveals are off, and the 3D holds still.
+
+## Preview build
+
+`PREVIEW=1 npm run generate && node scripts/preview.mjs` makes a client-only build with relative asset paths. It is for hosting under an unknown sub-path, such as a shared preview link. Deploy the normal `npm run generate` output to production.
