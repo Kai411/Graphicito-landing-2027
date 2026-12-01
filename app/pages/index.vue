@@ -36,7 +36,9 @@ onMounted(() => {
   })
 
   if (!still) {
-    $gsap.from('#hero .rv', { y: 28, opacity: 0, duration: 0.9, stagger: 0.09, ease: 'power3.out', delay: 0.1 })
+    // Hero intro waits behind the loading screen and plays as it lifts.
+    const heroIn = $gsap.from('#hero .rv', { y: 28, opacity: 0, duration: 0.9, stagger: 0.09, ease: 'power3.out', delay: 0.25, paused: true })
+    pageReady.then(() => heroIn.play())
     sections.slice(1).forEach((s) => {
       const items = s.querySelectorAll('.rv')
       if (items.length) $gsap.from(items, { y: 32, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: s, start: 'top 65%', toggleActions: 'play none none reverse' } })
@@ -49,6 +51,8 @@ onMounted(() => {
     cleanups.push(startSmoothScroll())
     const lenis = getLenis()
     if (lenis) {
+      lenis.stop() // no scrolling behind the loading screen
+      pageReady.then(() => lenis.start())
       let timer: ReturnType<typeof setTimeout> | undefined
       let rest = lenis.scroll
       const settle = () => {

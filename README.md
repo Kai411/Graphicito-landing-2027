@@ -21,7 +21,7 @@ Netlify builds from `netlify.toml`: `npm run generate`, publishing `dist` on Nod
 
 | Folder | Components |
 | --- | --- |
-| `layout/` | `SiteHeader`, `ThemeToggle` (light/dark switch with dithered pixel icons from `utils/pixelIcons.ts`), `SiteFooter` |
+| `layout/` | `LoadingScreen` (waits for fonts, portfolio images and the first 3D frame; real progress), `SiteHeader`, `ThemeToggle` (light/dark switch with dithered pixel icons from `utils/pixelIcons.ts`), `SiteFooter` |
 | `ui/` | `ScreenSection` (full-screen snap section, `ground` for solid red/dark screens), `LiquidGlass`, `BaseButton`, `CopyEmail`, `StatCounter`, `TerminalLog` |
 | `stage/` | `DitherStage`, the fixed WebGL scene (raymarched device stack, real shading plus ordered dither) |
 | `work/` | `ProjectCard`, `DitherImage` |
@@ -37,7 +37,7 @@ The glass is real refraction, not `backdrop-filter`. Each `LiquidGlass` register
 
 ## Motion and accessibility
 
-GSAP and ScrollTrigger are bundled and provided by `plugins/gsap.client.ts`. With `prefers-reduced-motion`, the deck becomes a plain grid, snapping and reveals are off, and the 3D holds still.
+GSAP and ScrollTrigger are bundled and provided by `plugins/gsap.client.ts`. Wheel scrolling is lightly smoothed with Lenis (`composables/useSmoothScroll.ts`, tune `lerp`) and snaps in the direction of travel. With `prefers-reduced-motion`, the deck becomes a plain grid, snapping and reveals are off, and the 3D holds still.
 
 ## Preview build
 

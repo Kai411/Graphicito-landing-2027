@@ -15,10 +15,11 @@ export function startSmoothScroll(): () => void {
   if (lenis || prefersReducedMotion()) return () => {}
   const { $gsap, $ScrollTrigger } = useNuxtApp()
   const instance = new Lenis({
-    duration: 1.2,
-    easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // expo out: quick response, long glide
+    // Light smoothing: catches up a quarter of the way each frame, so it settles in ~0.25s
+    // instead of gliding. Raise toward 1 for less smoothing, lower for more.
+    lerp: 0.25,
     smoothWheel: true,
-    wheelMultiplier: 0.9,
+    wheelMultiplier: 1,
   })
   lenis = instance
   instance.on('scroll', $ScrollTrigger.update)

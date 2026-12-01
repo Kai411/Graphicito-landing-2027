@@ -17,7 +17,7 @@ onMounted(() => {
   const cv = canvas.value!
   const still = prefersReducedMotion()
   const gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' })
-  const noGl = () => document.documentElement.classList.add('no-gl')
+  const noGl = () => { document.documentElement.classList.add('no-gl'); loader.done('stage') }
   if (!gl) return noGl()
 
   const compile = (type: number, src: string) => {
@@ -63,7 +63,7 @@ onMounted(() => {
   addEventListener('pointermove', onPointer, { passive: true })
 
   if (still) stage.intro.off = 0
-  else $gsap.to(stage.intro, { off: 0, duration: 2.4, ease: 'power3.inOut', delay: 0.25 })
+  else pageReady.then(() => $gsap.to(stage.intro, { off: 0, duration: 2.4, ease: 'power3.inOut', delay: 0.15 }))
 
   const cur = { ...DESKTOP_POSES[0]! }, tgt = { ...DESKTOP_POSES[0]! }
   const computeTarget = () => {
@@ -99,7 +99,7 @@ onMounted(() => {
   }
 
   const t0 = performance.now()
-  let last = t0, slow = 0, frames = 0, raf = 0
+  let last = t0, slow = 0, frames = 0, raf = 0, firstFrame = false
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame)
     const dt = Math.min(0.05, (now - last) / 1000); last = now
@@ -118,6 +118,7 @@ onMounted(() => {
     gl.uniform3fv(u.PAPER, palette.paper); gl.uniform3fv(u.RED, palette.brand); gl.uniform3fv(u.STEEL, palette.steel)
     uploadGlass()
     gl.drawArrays(gl.TRIANGLES, 0, 3)
+    if (!firstFrame) { firstFrame = true; loader.done('stage') }
     // Adaptive resolution: step down when more than half of the last 90 frames ran slow.
     frames++; if (dt > 0.026) slow++
     if (frames === 90) { if (slow > 45 && res > 0.5) { res *= 0.8; size() } frames = 0; slow = 0 }
