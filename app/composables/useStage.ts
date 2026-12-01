@@ -15,9 +15,10 @@ export const DESKTOP_POSES: StageState[] = [
   { ox: 0.55, oy: 0, sc: 0.9, rx: 0.35, ry: -0.25, seam: 0.1, ex: 0.4, co: 0.5 }, // builduo (covered)
   { ox: 0.5, oy: 0, sc: 0.95, rx: 0.5, ry: -0.3, seam: -0.05, ex: 0, co: 1 }, // contact
 ]
-export const STACKED_POSES: StageState[] = DESKTOP_POSES.map(p => ({ ...p, ox: 0, oy: 0.56, sc: 0.72, ex: p.ex * 0.6 }))
+// Phones and portrait: the object sits in the top third, clear of the text below it.
+export const STACKED_POSES: StageState[] = DESKTOP_POSES.map(p => ({ ...p, ox: 0, oy: 0.6, sc: 0.78, ex: p.ex * 0.6 }))
 
-export interface GlassEntry { el: HTMLElement; mobileOnly: boolean }
+export interface GlassEntry { el: HTMLElement }
 
 export const stage = {
   sections: [] as HTMLElement[],
@@ -30,8 +31,8 @@ export const stage = {
 }
 
 export function useStage() {
-  function registerGlass(el: HTMLElement, mobileOnly = false) {
-    if (!stage.glass.some(g => g.el === el)) stage.glass.push({ el, mobileOnly })
+  function registerGlass(el: HTMLElement) {
+    if (!stage.glass.some(g => g.el === el)) stage.glass.push({ el })
   }
   function unregisterGlass(el: HTMLElement) {
     stage.glass = stage.glass.filter(g => g.el !== el)

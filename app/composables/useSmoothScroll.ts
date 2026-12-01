@@ -24,7 +24,7 @@ export function startSmoothScroll(): () => void {
   lenis = instance
   instance.on('scroll', $ScrollTrigger.update)
   const raf = (time: number) => instance.raf(time * 1000)
-  $gsap.ticker.add(raf)
+  $gsap.ticker.add(raf, false, true) // first in the frame, before the stage draws
   $gsap.ticker.lagSmoothing(0)
   return () => { $gsap.ticker.remove(raf); instance.destroy(); if (lenis === instance) lenis = null }
 }

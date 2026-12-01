@@ -131,7 +131,7 @@ defineExpose({ go })
     <div
       ref="ghostEl"
       aria-hidden="true"
-      class="pointer-events-none absolute bottom-[4svh] left-0 z-0 hidden gap-[0.6em] font-display text-[clamp(5rem,3rem+9vw,13rem)] leading-none font-extrabold tracking-[-0.03em] whitespace-nowrap text-on-brand/13 will-change-transform [font-stretch:125%] deck:flex"
+      class="pointer-events-none absolute bottom-[4svh] left-0 z-0 hidden gap-[0.6em] font-display text-[clamp(5rem,3rem+9vw,13rem)] leading-none font-extrabold tracking-[-0.03em] whitespace-nowrap text-on-brand/13 will-change-transform [font-stretch:125%] deck:flex stacked:deck:hidden"
     >
       <span v-for="p in projects" :key="p.name">{{ p.name }}</span>
     </div>
@@ -142,7 +142,7 @@ defineExpose({ go })
         stacked:deck:h-[calc(100svh-var(--head)-60px)] stacked:deck:grid-cols-1 stacked:deck:grid-rows-[auto_minmax(0,1fr)] stacked:deck:items-stretch stacked:deck:gap-3"
     >
       <div class="flex max-w-[440px] flex-col gap-5 stacked:deck:gap-3">
-        <h2 id="h-work" class="rv text-h2 stacked:text-[clamp(1.75rem,7.4vw,2.2rem)] stacked:leading-[1.1]">{{ site.work.title }}</h2>
+        <h2 id="h-work" class="rv text-h2 stacked:text-[clamp(1.75rem,7.6vw,2.4rem)] stacked:leading-[1.08]">{{ site.work.title }}</h2>
         <p class="rv max-w-[46ch] text-lead text-on-brand/86 stacked:deck:hidden">{{ site.work.lead }}</p>
         <div class="rv flex items-baseline gap-4 border-t-[1.5px] border-on-brand pt-3.5" aria-live="polite">
           <span class="text-sm whitespace-nowrap tabular-nums">{{ shown + 1 }} of {{ projects.length }}</span>
@@ -153,7 +153,7 @@ defineExpose({ go })
         <div class="rv hidden h-[3px] bg-on-brand/30 deck:block" aria-hidden="true">
           <i ref="barEl" class="block h-full origin-left scale-x-0 bg-on-brand" />
         </div>
-        <div class="rv hidden gap-2 deck:flex">
+        <div class="rv hidden gap-2 deck:flex stacked:deck:hidden">
           <button
             v-for="(b, j) in ['Previous', 'Next']"
             :key="b"

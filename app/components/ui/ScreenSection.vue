@@ -26,7 +26,7 @@ const groundClass = computed(() => ({
     :data-opaque="ground !== 'none' ? '' : undefined"
     class="relative box-border flex min-h-svh items-center pt-[calc(var(--head)+40px)] pb-12"
     :class="[groundClass, stackedAlign === 'end'
-      ? 'stacked:items-end stacked:pt-[calc(var(--head)+36svh)] stacked:pb-6'
+      ? 'stacked:items-end stacked:pt-[calc(var(--head)+34svh)] stacked:pb-7'
       : 'stacked:pt-[calc(var(--head)+40px)]']"
   >
     <slot />

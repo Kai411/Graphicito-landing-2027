@@ -151,8 +151,9 @@ void main(){
     float s1=pow(edge,7.)*max(dot(gn,normalize(vec2(-0.7,0.7))),0.);
     float s2=pow(edge,7.)*max(dot(gn,normalize(vec2(0.7,-0.7))),0.)*0.55;
     float glow=pow(edge,3.)*0.12;
-    vec3 hi=vec3(1.)*(DARK>0.5?0.6:1.);
-    col=mix(col,hi,clamp(s1*0.9+s2*0.6+glow,0.,1.));
+    vec3 hi=DARK>0.5?mix(PAPER,vec3(1.),0.22):vec3(1.);
+    float k=DARK>0.5?0.35:1.;
+    col=mix(col,hi,clamp((s1*0.9+s2*0.6+glow)*k,0.,1.));
   }
   gl_FragColor=vec4(col,1.);
 }

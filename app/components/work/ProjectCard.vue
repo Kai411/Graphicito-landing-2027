@@ -13,7 +13,7 @@ const src = computed(() => (props.project.image ? asset(props.project.image) : '
 <template>
   <article
     class="card flex min-w-0 flex-col border-[1.5px] border-ink bg-paper text-ink
-      deck:absolute deck:top-1/2 deck:left-1/2 deck:w-(--w) deck:[--w:min(44vw,560px)] stacked:deck:[--w:min(76vw,420px)]
+      deck:absolute deck:top-1/2 deck:left-1/2 deck:w-(--w) deck:[--w:min(44vw,560px)] stacked:deck:[--w:min(88vw,440px)]
       deck:-ml-[calc(var(--w)/2)] deck:-mt-[calc(var(--w)*0.42)] deck:backface-hidden deck:transform-3d deck:will-change-[transform,opacity]"
     :data-name="project.name"
   >

@@ -85,7 +85,7 @@ onMounted(() => {
     const sx = cv.width / box.width, sy = cv.height / box.height
     for (const g of stage.glass) {
       if (n >= MAX_GLASS) break
-      if (g.mobileOnly && !stacked) continue
+      if (stacked) break // glass is wide-layout only; phones scroll natively and the lens would lag
       const r = g.el.getBoundingClientRect()
       if (r.width < 1 || r.bottom < box.top || r.top > box.bottom) continue
       let rad = radii.get(g.el)
@@ -99,9 +99,11 @@ onMounted(() => {
   }
 
   const t0 = performance.now()
-  let last = t0, slow = 0, frames = 0, raf = 0, firstFrame = false
-  const frame = (now: number) => {
-    raf = requestAnimationFrame(frame)
+  let last = t0, slow = 0, frames = 0, firstFrame = false
+  // Draw on GSAP's ticker, after Lenis (which is queued first) has scrolled the page this frame,
+  // so glass rectangles are read at the same position the browser paints the panels.
+  const frame = () => {
+    const now = performance.now()
     const dt = Math.min(0.05, (now - last) / 1000); last = now
     if (document.hidden || covered()) return
     computeTarget()
@@ -123,10 +125,10 @@ onMounted(() => {
     frames++; if (dt > 0.026) slow++
     if (frames === 90) { if (slow > 45 && res > 0.5) { res *= 0.8; size() } frames = 0; slow = 0 }
   }
-  raf = requestAnimationFrame(frame)
+  $gsap.ticker.add(frame)
 
   stop = () => {
-    cancelAnimationFrame(raf)
+    $gsap.ticker.remove(frame)
     removeEventListener('resize', size)
     ro.disconnect()
     removeEventListener('pointermove', onPointer)

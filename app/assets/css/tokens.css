@@ -26,15 +26,15 @@
   :root:not([data-theme="light"]) {
     --paper: #110D0E; --paper-2: #1A1415; --ink: #EDE7E3; --ink-2: #A89E9B; --brand: #FF4A4F; --on-brand: #110D0E;
     --fog: #3A3132; --steel: #8A8F96; --panel: #EDE7E3; --on-panel: #110D0E; --on-panel-2: #5A5254;
-    --lg-edge-hi: rgba(255, 255, 255, 0.5); --lg-edge-mid: rgba(255, 255, 255, 0.16); --lg-edge-lo: rgba(255, 255, 255, 0.1);
-    --lg-inner: rgba(255, 255, 255, 0.08); --lg-shadow: rgba(0, 0, 0, 0.55); --lg-fallback: rgba(22, 17, 18, 0.88);
+    --lg-edge-hi: rgba(255, 255, 255, 0.16); --lg-edge-mid: rgba(255, 255, 255, 0.07); --lg-edge-lo: rgba(255, 255, 255, 0.04);
+    --lg-inner: rgba(255, 255, 255, 0.05); --lg-shadow: rgba(0, 0, 0, 0.55); --lg-fallback: rgba(22, 17, 18, 0.88);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --paper: #110D0E; --paper-2: #1A1415; --ink: #EDE7E3; --ink-2: #A89E9B; --brand: #FF4A4F; --on-brand: #110D0E;
   --fog: #3A3132; --steel: #8A8F96; --panel: #EDE7E3; --on-panel: #110D0E; --on-panel-2: #5A5254;
-  --lg-edge-hi: rgba(255, 255, 255, 0.5); --lg-edge-mid: rgba(255, 255, 255, 0.16); --lg-edge-lo: rgba(255, 255, 255, 0.1);
-  --lg-inner: rgba(255, 255, 255, 0.08); --lg-shadow: rgba(0, 0, 0, 0.55); --lg-fallback: rgba(22, 17, 18, 0.88);
+  --lg-edge-hi: rgba(255, 255, 255, 0.16); --lg-edge-mid: rgba(255, 255, 255, 0.07); --lg-edge-lo: rgba(255, 255, 255, 0.04);
+  --lg-inner: rgba(255, 255, 255, 0.05); --lg-shadow: rgba(0, 0, 0, 0.55); --lg-fallback: rgba(22, 17, 18, 0.88);
   color-scheme: dark;
 }
