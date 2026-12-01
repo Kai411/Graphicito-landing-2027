@@ -1,0 +1,40 @@
+/* Design tokens. Carmine Proof is light, Oxide Night is dark.
+   Dark applies with the OS setting unless data-theme="light", or when data-theme="dark". */
+:root {
+  --paper: #EBEAE7;
+  --paper-2: #E2E0DC;
+  --ink: #1A1416;
+  --ink-2: #5A5254;
+  --brand: #C81E28;
+  --on-brand: #F4F2EF;
+  --fog: #C4C0BE;
+  --steel: #6B7078;
+  --panel: #1A1416;
+  --on-panel: #EBEAE7;
+  --on-panel-2: #A9A2A0;
+  /* liquid glass: edges and depth only, the refraction happens in the WebGL stage */
+  --lg-edge-hi: rgba(255, 255, 255, 0.95);
+  --lg-edge-mid: rgba(255, 255, 255, 0.45);
+  --lg-edge-lo: rgba(255, 255, 255, 0.28);
+  --lg-inner: rgba(255, 255, 255, 0.35);
+  --lg-shadow: rgba(26, 20, 22, 0.18);
+  --lg-fallback: rgba(240, 239, 236, 0.86);
+  --head: 64px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #110D0E; --paper-2: #1A1415; --ink: #EDE7E3; --ink-2: #A89E9B; --brand: #FF4A4F; --on-brand: #110D0E;
+    --fog: #3A3132; --steel: #8A8F96; --panel: #EDE7E3; --on-panel: #110D0E; --on-panel-2: #5A5254;
+    --lg-edge-hi: rgba(255, 255, 255, 0.5); --lg-edge-mid: rgba(255, 255, 255, 0.16); --lg-edge-lo: rgba(255, 255, 255, 0.1);
+    --lg-inner: rgba(255, 255, 255, 0.08); --lg-shadow: rgba(0, 0, 0, 0.55); --lg-fallback: rgba(22, 17, 18, 0.88);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #110D0E; --paper-2: #1A1415; --ink: #EDE7E3; --ink-2: #A89E9B; --brand: #FF4A4F; --on-brand: #110D0E;
+  --fog: #3A3132; --steel: #8A8F96; --panel: #EDE7E3; --on-panel: #110D0E; --on-panel-2: #5A5254;
+  --lg-edge-hi: rgba(255, 255, 255, 0.5); --lg-edge-mid: rgba(255, 255, 255, 0.16); --lg-edge-lo: rgba(255, 255, 255, 0.1);
+  --lg-inner: rgba(255, 255, 255, 0.08); --lg-shadow: rgba(0, 0, 0, 0.55); --lg-fallback: rgba(22, 17, 18, 0.88);
+  color-scheme: dark;
+}

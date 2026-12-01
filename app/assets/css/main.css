@@ -1,0 +1,88 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* Map the tokens into Tailwind so utilities like bg-paper, text-brand, font-display work. */
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-fog: var(--fog);
+  --color-steel: var(--steel);
+  --color-panel: var(--panel);
+  --color-on-panel: var(--on-panel);
+  --color-on-panel-2: var(--on-panel-2);
+
+  --font-display: "Archivo", "Arial Black", system-ui, sans-serif;
+  --font-body: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-cap: 0.8125rem;
+  --text-cap--line-height: 1.4;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.55;
+  --text-lead: clamp(1.0625rem, 0.9rem + 0.6vw, 1.3125rem);
+  --text-lead--line-height: 1.5;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.25;
+  --text-h2: clamp(1.75rem, 1rem + 3.2vw, 3.6rem);
+  --text-h2--line-height: 1.07;
+  --text-h1: clamp(2.1rem, 1.1rem + 4.2vw, 4.6rem);
+  --text-h1--line-height: 1.03;
+  --text-stat: clamp(2.75rem, 1.6rem + 3.4vw, 4.5rem);
+  --text-stat--line-height: 1;
+
+  --breakpoint-md: 48rem;
+}
+
+/* Shorthand for "narrow or portrait", where text sits below the 3D object. */
+@custom-variant stacked {
+  @media (max-width: 47.99rem), (max-aspect-ratio: 19/20) { @slot; }
+}
+
+/* Page ground, colour and font sit outside @layer on purpose: unlayered rules from a host page or
+   embed (for example a preview wrapper's body { color:#000 }) would otherwise beat Tailwind's base layer. */
+html { overflow-x: clip; background: var(--paper); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
+}
+
+@layer base {
+  body::before {
+    content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30;
+    background: color-mix(in srgb, var(--paper) 97%, transparent);
+  }
+  a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: from-font; }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+  p { text-wrap: pretty; }
+  h1, h2, h3 { @apply font-display font-extrabold; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+  h1, h2 { font-stretch: 125%; }
+  h3 { font-stretch: 112%; letter-spacing: -0.01em; }
+}
+
+@layer components {
+  /* Page container: capped width, safe-area aware gutters. */
+  .wrap {
+    @apply mx-auto w-full max-w-[1240px];
+    padding-left: max(20px, env(safe-area-inset-left, 0px));
+    padding-right: max(20px, env(safe-area-inset-right, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Applies once the work section turns into the pinned 3D deck (JS on, motion allowed). */
+@custom-variant deck (&:where(.deck-on, .deck-on *));
