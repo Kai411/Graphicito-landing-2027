@@ -6,6 +6,10 @@ npm run dev        # http://localhost:3000
 npm run generate   # static, prerendered site in .output/public
 ```
 
+## Deploy
+
+Netlify builds from `netlify.toml`: `npm run generate`, publishing `.output/public` on Node 22. Every push to `main` deploys.
+
 ## Where things live
 
 - `app/data/site.ts` holds all copy, the project list and service motions. Edit text here, not in components.
