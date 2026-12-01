@@ -1,7 +1,8 @@
 # Static, prerendered Nuxt site.
 [build]
   command = "npm run generate"
-  publish = ".output/public"
+  # On Netlify, Nuxt uses the netlify-static preset, which writes the site to dist/.
+  publish = "dist"
 
 [build.environment]
   # Nuxt 4.7 needs Node 22.22+ (or 24.15+). "22" picks the latest 22.x.

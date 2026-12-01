@@ -8,7 +8,7 @@ npm run generate   # static, prerendered site in .output/public
 
 ## Deploy
 
-Netlify builds from `netlify.toml`: `npm run generate`, publishing `.output/public` on Node 22. Every push to `main` deploys.
+Netlify builds from `netlify.toml`: `npm run generate`, publishing `dist` on Node 22 (Nuxt switches to its Netlify preset there; locally the output is `.output/public`). Every push to `main` deploys.
 
 ## Where things live
 
