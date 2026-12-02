@@ -23,15 +23,18 @@
   --text-cap--line-height: 1.4;
   --text-body: 1.0625rem;
   --text-body--line-height: 1.55;
-  --text-lead: clamp(1.0625rem, 0.9rem + 0.6vw, 1.3125rem);
+  /* Fluid sizes grow with width but are also held back by height (the vh term), so a laptop such as a
+     13" MacBook Air (about 1470x860 in the browser) gets noticeably smaller, airier type than a big
+     monitor, and every screen still fits in one viewport. Large monitors reach the same caps as before. */
+  --text-lead: clamp(1.0625rem, min(0.5rem + 0.67vw, 2.3vh), 1.3125rem);
   --text-lead--line-height: 1.5;
-  --text-h3: 1.25rem;
+  --text-h3: clamp(1.0625rem, min(0.25rem + 0.95vw, 2.2vh), 1.25rem);
   --text-h3--line-height: 1.25;
-  --text-h2: clamp(1.75rem, 1rem + 3.2vw, 3.6rem);
+  --text-h2: clamp(1.75rem, min(3vw, 6.2vh), 3.6rem);
   --text-h2--line-height: 1.07;
-  --text-h1: clamp(2.1rem, 1.1rem + 4.2vw, 4.6rem);
+  --text-h1: clamp(2.1rem, min(3.8vw, 8vh), 4.6rem);
   --text-h1--line-height: 1.03;
-  --text-stat: clamp(2.75rem, 1.6rem + 3.4vw, 4.5rem);
+  --text-stat: clamp(2.75rem, min(3.6vw, 7.4vh), 4.5rem);
   --text-stat--line-height: 1;
 
   --breakpoint-md: 48rem;
