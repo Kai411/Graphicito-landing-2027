@@ -18,7 +18,7 @@ onBeforeUnmount(() => { if (el.value) unregisterGlass(el.value) })
   <component
     :is="as"
     ref="el"
-    class="lg relative box-border rounded-(--gr) p-(--gpad) [--gpad:clamp(22px,2.6vw,36px)] [--gr:28px] stacked:[--gpad:0px] stacked:[--gr:0px]"
+    class="lg relative box-border rounded-(--gr) p-(--gpad) [--gpad:clamp(32px,3.6vw,56px)] [--gr:32px] stacked:[--gpad:0px] stacked:[--gr:0px]"
   >
     <slot />
   </component>

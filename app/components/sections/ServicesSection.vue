@@ -17,21 +17,21 @@ function select(i: number) {
 <template>
   <ScreenSection id="services" labelledby="h-svc">
     <div class="wrap">
-      <LiquidGlass class="ml-auto stacked:ml-0 flex flex-col gap-6 max-w-[min(600px,52%)] stacked:max-w-full">
+      <LiquidGlass class="ml-auto stacked:ml-0 flex flex-col gap-7 max-w-[min(700px,54%)] stacked:max-w-full stacked:gap-6">
         <h2 id="h-svc" class="rv text-h2 stacked:text-[clamp(1.75rem,7.6vw,2.4rem)] stacked:leading-[1.08]">{{ site.services.title }}</h2>
-        <p class="rv max-w-[46ch] text-lead text-ink-2 stacked:hidden">{{ site.services.lead }}</p>
-        <ul class="rv mt-2 flex flex-col border-t border-fog stacked:mt-0">
+        <p class="rv max-w-[46ch] text-lead leading-relaxed text-ink-2 stacked:hidden">{{ site.services.lead }}</p>
+        <ul class="rv mt-3 flex flex-col border-t border-fog stacked:mt-0">
           <li v-for="(s, i) in items" :key="s.title" class="border-b border-fog">
             <button
               type="button"
               :aria-pressed="active === i"
-              class="group grid w-full cursor-pointer grid-cols-[minmax(0,11.5rem)_minmax(0,1fr)] items-baseline gap-x-5 gap-y-1 py-3.5 text-left focus-visible:outline-offset-2 stacked:grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] stacked:gap-x-4 stacked:py-3"
+              class="group grid w-full cursor-pointer grid-cols-[minmax(0,11.5rem)_minmax(0,1fr)] items-baseline gap-x-6 gap-y-1 py-[clamp(14px,2.1vh,22px)] text-left focus-visible:outline-offset-2 stacked:grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] stacked:gap-x-4 stacked:py-3"
               @click="select(i)"
               @mouseenter="select(i)"
               @focus="select(i)"
             >
               <b class="font-display text-h3 font-extrabold tracking-[-0.01em] transition-colors duration-250 [font-stretch:112%] group-aria-pressed:text-brand stacked:text-[1.0625rem] motion-reduce:transition-none">{{ s.title }}</b>
-              <span class="text-base text-ink-2 stacked:text-[0.9375rem] stacked:leading-snug">{{ s.description }}</span>
+              <span class="text-base leading-relaxed text-ink-2 stacked:text-[0.9375rem] stacked:leading-snug">{{ s.description }}</span>
             </button>
           </li>
         </ul>
