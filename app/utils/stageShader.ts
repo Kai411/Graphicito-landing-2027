@@ -9,7 +9,7 @@ export const FRAGMENT = `
 precision highp float;
 uniform vec2 R;uniform float T;uniform vec2 M;uniform vec2 OFF;uniform float SC;uniform vec2 ROT;
 uniform float SEAM;uniform float EX;uniform float CO;uniform float CELL;uniform float DARK;
-uniform vec3 PAPER;uniform vec3 RED;uniform vec3 STEEL;
+uniform vec3 PAPER;uniform vec3 RED;uniform vec3 STEEL;uniform float PULSE;
 uniform vec4 GR[${MAX_GLASS}];uniform float GRR[${MAX_GLASS}];uniform float GN;uniform float BEV;
 
 mat2 r2(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
@@ -84,6 +84,26 @@ float shadow(vec3 ro,vec3 rd){float res=1.,t=0.02;for(int i=0;i<32;i++){float h=
 float bayer2(vec2 a){a=floor(a);return fract(dot(a,vec2(0.5,a.y*0.75)));}
 float bayer4(vec2 a){return bayer2(0.5*a)*0.25+bayer2(a);}
 float bayer8(vec2 a){return bayer4(0.5*a)*0.25+bayer2(a);}
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+
+// Contact screen ground: the dither becomes a coarse grid of pixel glyphs that breathe from a dot
+// into a plus and back, in a slow ripple travelling out from the 3D object. Same density rule as the
+// ordinary dither (brighter areas light more cells), so it reads as the same texture, alive.
+// Returns 0 (paper) or a 0.55..1 ink strength.
+float glyph(vec2 p,float a){
+  float G=CELL*7.;
+  vec2 id=floor(p/G);
+  vec2 sub=floor(mod(p,G)/CELL)-3.;          // -3..3 within the cell, glyph centred on 0
+  vec2 uv=((id+0.5)*G-0.5*R)/min(R.x,R.y);
+  vec2 s=(uv-OFF)/SC;
+  float th=bayer4(id)+0.5/16.;
+  if(a*2.4<=th) return 0.;
+  float w=0.5+0.5*sin(T*1.7-length(s)*7.+hash(id)*0.7);
+  vec2 q=abs(sub);
+  float arm=w<0.3?0.:(w<0.7?1.:2.);         // dot -> small plus -> large plus
+  bool on=(q.x<0.5&&q.y<=arm+0.5)||(q.y<0.5&&q.x<=arm+0.5);
+  return on?0.55+0.45*w:0.;
+}
 
 void main(){
   // liquid glass: inside a panel, sample the scene through a lens.
@@ -143,6 +163,11 @@ void main(){
     if(hit){vec3 p=ro+rd*d;float sh=shadow(p+vec3(0.,0.01,0.),L);a+=(1.-sh)*0.6*halo2;}
     a*=mix(1.,0.8,gin);
     col=a>th?RED:PAPER;
+    // Cells dissolve one by one into the glyph grid as the contact screen arrives.
+    if(PULSE>0.&&gin<0.5){
+      float G=CELL*7.;
+      if(PULSE>hash(floor(dc/G)+7.3)){float gg=glyph(dc,a);col=mix(PAPER,RED,gg);}
+    }
   }
   if(gin>0.5){
     // tint for legibility, then a specular rim lit from the top left

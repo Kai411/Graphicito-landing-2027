@@ -36,7 +36,7 @@ onMounted(() => {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
   const loc = gl.getAttribLocation(pr, 'p')
   gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-  const names = ['R', 'T', 'M', 'OFF', 'SC', 'ROT', 'SEAM', 'EX', 'CO', 'CELL', 'DARK', 'PAPER', 'RED', 'STEEL', 'GR', 'GRR', 'GN', 'BEV'] as const
+  const names = ['R', 'T', 'M', 'OFF', 'SC', 'ROT', 'SEAM', 'EX', 'CO', 'CELL', 'DARK', 'PAPER', 'RED', 'STEEL', 'GR', 'GRR', 'GN', 'BEV', 'PULSE'] as const
   const u = Object.fromEntries(names.map(n => [n, gl.getUniformLocation(pr, n)])) as Record<typeof names[number], WebGLUniformLocation | null>
 
   // Render below device resolution on purpose: the dither reads as pixels, and it keeps phones cool.
@@ -105,7 +105,7 @@ onMounted(() => {
   }
 
   const t0 = performance.now()
-  let last = t0, slow = 0, frames = 0, firstFrame = false
+  let last = t0, slow = 0, frames = 0, firstFrame = false, contactIdx = -1, pulse = 0
   // Draw on GSAP's ticker, after Lenis (which is queued first) has scrolled the page this frame,
   // so glass rectangles are read at the same position the browser paints the panels.
   const draw = (now: number) => {
@@ -117,6 +117,7 @@ onMounted(() => {
     gl.uniform1f(u.EX, Math.max(0, cur.ex)); gl.uniform1f(u.CO, Math.min(1, Math.max(0, cur.co)))
     gl.uniform1f(u.CELL, cell); gl.uniform1f(u.DARK, palette.dark)
     gl.uniform3fv(u.PAPER, palette.paper); gl.uniform3fv(u.RED, palette.brand); gl.uniform3fv(u.STEEL, palette.steel)
+    gl.uniform1f(u.PULSE, pulse)
     uploadGlass()
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
@@ -129,6 +130,9 @@ onMounted(() => {
     frames++; if (dt > 0.026) slow++
     if (frames === 90) { if (slow > 45 && res > 0.5) { res *= 0.8; size(false) } frames = 0; slow = 0 }
     computeTarget()
+    // Contact screen: how far the glyph ripple has taken over the dither.
+    if (contactIdx < 0) contactIdx = stage.sections.findIndex(s => s.id === 'contact')
+    pulse = contactIdx > 0 ? ease(stage.progress[contactIdx] ?? 0) : 0
     const a = still ? 1 : 1 - Math.exp(-dt * 7)
     STAGE_KEYS.forEach(k => { cur[k] += (tgt[k] - cur[k]) * a })
     mx += (tx - mx) * (still ? 1 : 0.05); my += (ty - my) * (still ? 1 : 0.05)
