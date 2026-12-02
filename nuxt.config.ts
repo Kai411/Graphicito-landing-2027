@@ -26,7 +26,7 @@ export default defineNuxtConfig({
       title: 'Graphicito | Web and mobile app development in Malaysia',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-        { name: 'description', content: 'Graphicito builds web and mobile apps used by millions. Web development, mobile apps, UI/UX, e-commerce, DevOps and AI from Malaysia.' },
+        { name: 'description', content: 'Graphicito designs and builds web and mobile apps for brands in Malaysia and beyond: web development, mobile apps, UI/UX, e-commerce, DevOps and AI.' },
         { name: 'theme-color', content: '#EBEAE7', media: '(prefers-color-scheme: light)' },
         { name: 'theme-color', content: '#110D0E', media: '(prefers-color-scheme: dark)' },
       ],
