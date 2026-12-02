@@ -2,48 +2,38 @@
 import { site } from '~/data/site'
 
 /**
- * Services.
+ * Services, in flat colour.
  *
- * Wide screens with motion: the screen pins and scrolls through the four services one step at a time.
- * The signature is a liquid-glass loupe: a clear, strongly magnifying lens that glides across the 3D
- * stack and settles on the part each service is about (the browser for web, the phone for mobile, the
- * exploded layers for UI/UX, the cube for e-commerce), while the stack itself turns and opens up.
- *
- * Phones, portrait screens and reduced motion: a plain list; tapping or hovering a row nudges the stack.
+ * Each service is a solid slab carrying a small flat illustration built from layered shapes.
+ * Wide screens with motion: the screen pins and each scroll step slides the next slab up over the last.
+ * Slabs already passed step back into a pile behind it. Inside the incoming slab, the shapes travel
+ * at different rates (each has a depth), so the illustration assembles itself as it arrives.
+ * Phones, portrait screens and reduced motion: the slabs simply stack down the page.
  */
 const items = site.services.items
 const n = items.length
 const active = ref(0)
 const story = ref(false)
-const shown = ref(0)
 const sectionRef = ref<{ $el: HTMLElement } | null>(null)
-const lensEl = ref<HTMLElement | null>(null)
-const swapEl = ref<HTMLElement | null>(null)
-const fillEls = ref<HTMLElement[]>([])
+const stackEl = ref<HTMLElement | null>(null)
 const { $gsap, $ScrollTrigger } = useNuxtApp()
 const cleanups: Array<() => void> = []
 
 const pad = (k: number) => String(k + 1).padStart(2, '0')
 
-function select(i: number) {
-  active.value = i
-  const m = items[i]!.motion
-  if (prefersReducedMotion()) Object.assign(stage.svc, m)
-  else $gsap.to(stage.svc, { ...m, duration: 1.4, ease: 'power3.inOut', overwrite: true })
-}
+/** Slab colours: brand, panel, fog, paper with a rule. Text and shape colours follow each ground. */
+const SLAB = [
+  'bg-brand text-on-brand',
+  'bg-panel text-on-panel',
+  'bg-fog text-ink',
+  'bg-paper-2 text-ink ring-2 ring-ink ring-inset',
+]
 
-/** Jump to a step of the pinned story (rail buttons). */
 function go(k: number) {
   const t = stage.pins.services?.trigger
   if (!t) return
   scrollToY(t.start + ((t.end - t.start) * k) / (n - 1))
 }
-
-// Where the loupe rests for each service (web: the browser page; mobile: the phone screen; UI/UX: the
-// exploded layers; e-commerce: the phone's checkout), in the stage's own units: offsets from the object's centre,
-// scaled with it (see DitherStage: screen = centre + (OFF + a * SC) * min(width, height)).
-const ANCHORS: Array<[number, number]> = [[-0.12, 0.04], [0.09, -0.15], [-0.1, 0.0], [0.29, -0.2]]
-const smooth = (t: number) => t * t * (3 - 2 * t)
 
 onMounted(() => {
   if (prefersReducedMotion()) return
@@ -68,51 +58,46 @@ onMounted(() => {
     stage.pins.services = { trigger: tween.scrollTrigger ?? null, count: n }
     nextTick(() => $ScrollTrigger.refresh())
 
-    const lens = { x: 0, y: 0, ready: false }
-    const swap = (k: number, dir: number) => {
-      if (k === shown.value) return
-      const el = swapEl.value
-      if (!el) { shown.value = k; return }
-      $gsap.timeline({ overwrite: true })
-        .to(el, { yPercent: -dir * 30, opacity: 0, duration: 0.18, ease: 'power2.in' })
-        .add(() => { shown.value = k })
-        .fromTo(el, { yPercent: dir * 30, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.42, ease: 'power3.out' })
+    let slabs: Array<{ el: HTMLElement; shade: HTMLElement | null; shapes: Array<{ el: HTMLElement; k: number }> }> = []
+    const collect = () => {
+      slabs = [...(stackEl.value?.querySelectorAll<HTMLElement>('[data-slab]') ?? [])].map(el => ({
+        el,
+        shade: el.querySelector<HTMLElement>('[data-shade]'),
+        shapes: [...el.querySelectorAll<HTMLElement>('[data-depth]')].map(s => ({ el: s, k: parseFloat(s.dataset.depth!) })),
+      }))
     }
+    nextTick(collect)
 
     const tick = () => {
       const r = sec.getBoundingClientRect()
-      if (r.bottom < -50 || r.top > innerHeight + 50) return
-      const p = st.pos, i = Math.min(n - 2, Math.floor(p)), f = smooth(Math.min(1, Math.max(0, p - i)))
-      // the stack turns and opens per service, continuously with the scroll
-      const a = items[i]!.motion, b = items[i + 1]!.motion
-      stage.svc.rot = a.rot + (b.rot - a.rot) * f
-      stage.svc.ex = a.ex + (b.ex - a.ex) * f
-      stage.svc.seam = a.seam + (b.seam - a.seam) * f
+      if (r.bottom < 0 || r.top > innerHeight || !slabs.length) return
+      const p = st.pos, H = stackEl.value!.offsetHeight
       const k = Math.round(p)
-      if (k !== active.value) { swap(k, k > active.value ? 1 : -1); active.value = k }
-      fillEls.value.forEach((el, j) => { el.style.transform = `scaleX(${Math.min(1, Math.max(0, p - j + 1)).toFixed(3)})` })
-
-      // loupe: from the anchor of the step behind to the one ahead, arcing slightly
-      const L = lensEl.value
-      if (!L) return
-      const pose = DESKTOP_POSES[2]!, W = innerWidth, H = innerHeight, m = Math.min(W, H)
-      const A = ANCHORS[i]!, B = ANCHORS[i + 1]!
-      const ax = A[0] + (B[0] - A[0]) * f, ay = A[1] + (B[1] - A[1]) * f + Math.sin(f * Math.PI) * 0.06
-      const tx = W / 2 + (pose.ox + ax * pose.sc) * m, ty = H / 2 - (pose.oy + ay * pose.sc) * m
-      if (!lens.ready) { lens.x = tx; lens.y = ty; lens.ready = true }
-      lens.x += (tx - lens.x) * 0.2; lens.y += (ty - lens.y) * 0.2
-      // grows in as the screen arrives, then rides the pin. Positioned in the section's own frame so it
-      // arrives and leaves with the screen (the shader refracts any glass rect on view, clipped or not).
-      const arrive = Math.min(1, Math.max(0, (innerHeight - r.top) / innerHeight))
-      const s = 0.35 + 0.65 * smooth(arrive)
-      L.style.transform = `translate3d(${lens.x.toFixed(1)}px,${lens.y.toFixed(1)}px,0) translate(-50%,-50%) scale(${s.toFixed(3)})`
+      if (k !== active.value) active.value = k
+      slabs.forEach((s, i) => {
+        const d = i - p
+        let y: number, sc: number, rot: number, shade: number
+        if (d > 0) { // still to come: below, sliding up over the pile
+          const e = Math.min(d, 1.2)
+          y = e * (H + innerHeight * 0.5); sc = 1; rot = e * 4; shade = 0
+        } else { // arrived or passed: steps back and up into the pile
+          const q = Math.min(-d, 3)
+          y = -q * 26; sc = 1 - q * 0.05; rot = 0; shade = Math.min(0.55, q * 0.22)
+        }
+        s.el.style.transform = `translate3d(0,${y.toFixed(1)}px,0) scale(${sc.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`
+        s.el.style.visibility = d > 1.15 ? 'hidden' : 'visible'
+        if (s.shade) s.shade.style.opacity = shade.toFixed(3)
+        // layered illustration: deeper shapes lag further behind while the slab travels
+        const lag = Math.max(-1, Math.min(1, d))
+        for (const sh of s.shapes) sh.el.style.transform = `translate3d(${(lag * sh.k * -40).toFixed(1)}px,${(lag * sh.k * 150).toFixed(1)}px,0) rotate(${(lag * sh.k * 10).toFixed(2)}deg)`
+      })
     }
     $gsap.ticker.add(tick)
     return () => {
       $gsap.ticker.remove(tick)
       delete stage.pins.services
       story.value = false
-      Object.assign(stage.svc, { rot: 0, ex: 0, seam: 0 })
+      slabs.forEach((s) => { s.el.style.cssText = ''; s.shade?.style.removeProperty('opacity'); s.shapes.forEach(sh => sh.el.style.removeProperty('transform')) })
     }
   })
   cleanups.push(() => mm.revert())
@@ -121,68 +106,88 @@ onBeforeUnmount(() => cleanups.forEach(f => f()))
 </script>
 
 <template>
-  <ScreenSection id="services" ref="sectionRef" labelledby="h-svc" class="overflow-clip">
-    <!-- The loupe. Clear glass (no legibility tint), strong magnification; the caption rides with it. -->
-    <div v-if="story" ref="lensEl" aria-hidden="true" class="pointer-events-none absolute top-0 left-0 z-[2] will-change-transform">
-      <LiquidGlass bare :zoom="0.62" :tint="0.08" class="size-[clamp(150px,24vh,250px)] rounded-full" />
-      <p class="absolute top-[calc(100%+10px)] left-1/2 -translate-x-1/2 font-mono text-xs whitespace-nowrap text-ink-2">
-        <span class="text-brand">{{ pad(shown) }}</span> / {{ items[shown]!.title }}
-      </p>
-    </div>
-
-    <div class="wrap relative z-[1]">
-      <!-- Story: one service at a time -->
-      <LiquidGlass v-if="story" class="ml-auto flex max-w-[min(640px,50%)] flex-col gap-[clamp(20px,3.2vh,32px)]">
-        <h2 id="h-svc" class="rv text-h2">{{ site.services.title }}</h2>
-        <p class="rv max-w-[46ch] text-lead leading-relaxed text-ink-2">{{ site.services.lead }}</p>
-
-        <div class="rv grid grid-cols-4 gap-3" role="tablist" aria-label="Services">
-          <button
-            v-for="(s, i) in items"
-            :key="s.title"
-            type="button"
-            role="tab"
-            :aria-selected="active === i"
-            class="group flex cursor-pointer flex-col gap-2 text-left focus-visible:outline-offset-4"
-            @click="go(i)"
-          >
-            <span class="relative block h-0.5 overflow-hidden bg-fog">
-              <span :ref="(el) => { if (el) fillEls[i] = el as HTMLElement }" class="absolute inset-0 origin-left bg-brand" style="transform: scaleX(0)" />
-            </span>
-            <span class="font-mono text-[0.6875rem] text-ink-2 group-aria-selected:text-brand">{{ pad(i) }}</span>
-            <span class="text-sm leading-tight font-semibold text-ink-2 transition-colors duration-200 group-aria-selected:text-ink">{{ s.title }}</span>
-          </button>
-        </div>
-
-        <div class="rv grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-6 border-t border-fog pt-[clamp(18px,2.8vh,28px)]" aria-live="polite">
-          <span class="font-display text-stat leading-none font-extrabold text-brand tabular-nums [font-stretch:112%]">{{ pad(shown) }}</span>
-          <div ref="swapEl" class="min-h-[5.6rem]">
-            <h3 class="font-display text-[clamp(1.375rem,min(1.9vw,3.4vh),2rem)] leading-tight font-extrabold tracking-[-0.015em] [font-stretch:112%]">{{ items[shown]!.title }}</h3>
-            <p class="mt-2 text-base leading-relaxed text-ink-2">{{ items[shown]!.description }}</p>
-          </div>
-        </div>
-      </LiquidGlass>
-
-      <!-- List: phones, portrait screens, reduced motion, no JS -->
-      <LiquidGlass v-else class="ml-auto stacked:ml-0 flex flex-col gap-7 max-w-[min(780px,62%)] stacked:max-w-full stacked:gap-6">
+  <ScreenSection id="services" ref="sectionRef" labelledby="h-svc" ground="paper" stacked-align="center" class="overflow-clip">
+    <div class="wrap grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-center gap-[clamp(32px,5vw,88px)] stacked:grid-cols-1 stacked:gap-8">
+      <div class="flex flex-col gap-[clamp(18px,3vh,28px)]">
         <h2 id="h-svc" class="rv text-h2 stacked:text-[clamp(1.75rem,7.6vw,2.4rem)] stacked:leading-[1.08]">{{ site.services.title }}</h2>
-        <p class="rv max-w-[46ch] text-lead leading-relaxed text-ink-2 stacked:hidden">{{ site.services.lead }}</p>
-        <ul class="rv mt-3 flex flex-col border-t border-fog stacked:mt-0">
+        <p class="rv max-w-[40ch] text-lead leading-relaxed text-ink-2">{{ site.services.lead }}</p>
+        <ol v-if="story" class="rv mt-2 flex flex-col border-t-2 border-ink">
           <li v-for="(s, i) in items" :key="s.title" class="border-b border-fog">
             <button
               type="button"
-              :aria-pressed="active === i"
-              class="group grid w-full cursor-pointer grid-cols-[minmax(0,11.5rem)_minmax(0,1fr)] items-baseline gap-x-6 gap-y-1 py-[clamp(12px,1.6vh,22px)] text-left focus-visible:outline-offset-2 stacked:grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] stacked:gap-x-4 stacked:py-3"
-              @click="select(i)"
-              @mouseenter="select(i)"
-              @focus="select(i)"
+              :aria-current="active === i ? 'step' : undefined"
+              class="group flex w-full cursor-pointer items-baseline gap-4 py-[clamp(9px,1.4vh,14px)] text-left focus-visible:outline-offset-2"
+              @click="go(i)"
             >
-              <b class="font-display text-h3 font-extrabold tracking-[-0.01em] transition-colors duration-250 [font-stretch:112%] group-aria-pressed:text-brand stacked:text-[1.0625rem] motion-reduce:transition-none">{{ s.title }}</b>
-              <span class="text-base leading-relaxed text-ink-2 stacked:text-[0.9375rem] stacked:leading-snug">{{ s.description }}</span>
+              <span class="font-mono text-xs text-ink-2 transition-colors group-aria-[current=step]:text-brand">{{ pad(i) }}</span>
+              <span class="font-display text-h3 font-extrabold tracking-[-0.01em] text-ink-2 transition-colors duration-200 [font-stretch:112%] group-aria-[current=step]:text-ink">{{ s.title }}</span>
+              <span class="ml-auto h-2.5 w-2.5 bg-brand opacity-0 transition-opacity group-aria-[current=step]:opacity-100" />
             </button>
           </li>
-        </ul>
-      </LiquidGlass>
+        </ol>
+      </div>
+
+      <div
+        ref="stackEl"
+        class="relative"
+        :class="story ? 'h-[min(62vh,540px)]' : 'flex flex-col gap-4'"
+      >
+        <article
+          v-for="(s, i) in items"
+          :key="s.title"
+          data-slab
+          class="flex flex-col overflow-hidden rounded-[28px] will-change-transform stacked:rounded-[22px]"
+          :class="[SLAB[i], story ? 'absolute inset-0 origin-top' : 'relative min-h-[300px] stacked:min-h-0']"
+          :style="story ? { zIndex: i + 1 } : undefined"
+        >
+          <!-- flat layered illustration -->
+          <div aria-hidden="true" class="pointer-events-none absolute inset-y-0 right-0 w-[50%] stacked:relative stacked:h-[150px] stacked:w-full">
+            <template v-if="i === 0">
+              <div data-depth="0.15" class="absolute top-[16%] left-[6%] h-[60%] w-[82%] rounded-2xl bg-on-brand">
+                <div class="absolute top-[7%] left-[4%] flex gap-1.5"><i class="size-2 rounded-full bg-brand" /><i class="size-2 rounded-full bg-brand/50" /><i class="size-2 rounded-full bg-brand/30" /></div>
+              </div>
+              <div data-depth="0.45" class="absolute top-[30%] left-[13%] h-[22%] w-[44%] rounded-xl bg-ink" />
+              <div data-depth="0.75" class="absolute top-[58%] left-[13%] h-[12%] w-[21%] rounded-lg bg-brand" />
+              <div data-depth="0.9" class="absolute top-[58%] left-[37%] h-[12%] w-[21%] rounded-lg bg-brand" />
+              <div data-depth="1.25" class="absolute top-[42%] right-[4%] h-[11%] w-[30%] rounded-full bg-ink" />
+            </template>
+            <template v-else-if="i === 1">
+              <div data-depth="0.15" class="absolute top-[10%] left-[30%] h-[80%] w-[32%] rounded-[30px] bg-on-panel stacked:rounded-[18px]" />
+              <div data-depth="0.45" class="absolute top-[20%] left-[35%] h-[24%] w-[22%] rounded-xl bg-brand" />
+              <div data-depth="0.6" class="absolute top-[50%] left-[35%] h-[4%] w-[22%] rounded bg-on-panel-2" />
+              <div data-depth="0.7" class="absolute top-[58%] left-[35%] h-[4%] w-[16%] rounded bg-on-panel-2" />
+              <div data-depth="0.8" class="absolute top-[70%] left-[35%] h-[9%] w-[22%] rounded-full bg-panel" />
+              <div data-depth="1.2" class="absolute top-[28%] left-[52%] h-[13%] w-[40%] rounded-2xl bg-brand" />
+            </template>
+            <template v-else-if="i === 2">
+              <div data-depth="0.15" class="absolute top-[14%] left-[8%] h-[48%] w-[56%] rounded-2xl border-2 border-dashed border-ink" />
+              <div data-depth="0.5" class="absolute top-[26%] left-[20%] h-[48%] w-[56%] rounded-2xl bg-paper" />
+              <div data-depth="0.85" class="absolute top-[38%] left-[32%] h-[48%] w-[56%] rounded-2xl bg-brand" />
+              <div data-depth="1.3" class="absolute top-[70%] left-[80%] size-[11%] min-w-6 bg-ink [clip-path:polygon(0_0,100%_55%,52%_62%,32%_100%)]" />
+            </template>
+            <template v-else>
+              <div data-depth="0.15" class="absolute top-[12%] left-[10%] h-[66%] w-[42%] overflow-hidden rounded-2xl bg-fog">
+                <div class="h-[55%] bg-brand" />
+              </div>
+              <div data-depth="0.5" class="absolute top-[40%] left-[58%] h-[44%] w-[30%] rounded-xl bg-paper ring-2 ring-ink ring-inset">
+                <div class="mx-[14%] mt-[18%] h-[6%] rounded bg-ink/70" /><div class="mx-[14%] mt-[10%] h-[6%] w-[50%] rounded bg-ink/40" /><div class="mx-[14%] mt-[10%] h-[6%] rounded bg-ink/40" />
+              </div>
+              <div data-depth="0.8" class="absolute top-[20%] left-[42%] h-[11%] w-[28%] rounded-full bg-ink" />
+              <div data-depth="1.15" class="absolute top-[70%] left-[18%] h-[12%] w-[46%] rounded-full bg-brand" />
+            </template>
+          </div>
+
+          <div class="relative z-[1] flex h-full max-w-[56%] flex-col justify-between gap-6 p-[clamp(24px,3vw,44px)] stacked:max-w-full stacked:p-6 stacked:pt-2">
+            <span class="font-mono text-sm opacity-75">{{ pad(i) }} / {{ pad(n - 1) }}</span>
+            <div>
+              <h3 class="font-display text-[clamp(1.5rem,min(2.1vw,3.8vh),2.25rem)] leading-[1.05] font-extrabold tracking-[-0.02em] [overflow-wrap:normal] [font-stretch:112%] stacked:text-[1.6rem]">{{ s.title }}</h3>
+              <p class="mt-3 max-w-[30ch] text-base leading-relaxed opacity-80">{{ s.description }}</p>
+            </div>
+          </div>
+          <!-- flat shade for slabs pushed back into the pile -->
+          <div v-if="story" data-shade aria-hidden="true" class="pointer-events-none absolute inset-0 z-[2] bg-black opacity-0" />
+        </article>
+      </div>
     </div>
   </ScreenSection>
 </template>

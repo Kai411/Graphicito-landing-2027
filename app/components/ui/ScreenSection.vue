@@ -6,7 +6,7 @@
 const props = withDefaults(defineProps<{
   id: string
   labelledby: string
-  ground?: 'none' | 'brand' | 'panel'
+  ground?: 'none' | 'brand' | 'panel' | 'paper'
   /** Where content sits on narrow/portrait screens: under the 3D object (end) or centred. */
   stackedAlign?: 'end' | 'center'
 }>(), { ground: 'none', stackedAlign: 'end' })
@@ -15,6 +15,7 @@ const groundClass = computed(() => ({
   none: '',
   brand: 'bg-brand text-on-brand',
   panel: 'bg-panel text-on-panel',
+  paper: 'bg-paper text-ink',
 }[props.ground]))
 </script>
 

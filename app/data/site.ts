@@ -18,8 +18,6 @@ export interface Service {
   motion: { rot: number; ex: number; seam: number }
 }
 
-export interface TerminalSegment { text: string; tone?: 'dim' | 'ok' }
-
 export const site = {
   name: 'Graphicito',
   email: 'hello@graphicito.com',
@@ -66,7 +64,7 @@ export const site = {
       { title: 'AI and data', body: 'Applied AI and data analysis for problems off-the-shelf tools can’t solve.' },
     ],
     terminalLabel: 'Example deployment log',
-    /** The same run as the terminal log, as pipeline stages (wide screens). */
+    /** An illustrative deploy run, shown as stacked stages. */
     pipeline: [
       { label: 'push', detail: 'git push origin main' },
       { label: 'ci', detail: 'lint · test · build' },
@@ -74,13 +72,6 @@ export const site = {
       { label: 'deploy', detail: 'rolling 3/3' },
       { label: 'health', detail: 'all checks passing' },
     ],
-    terminal: [
-      [{ text: '$', tone: 'dim' }, { text: ' git push origin main' }],
-      [{ text: '  ci       lint ' }, { text: 'ok', tone: 'ok' }, { text: '   test ' }, { text: 'ok', tone: 'ok' }, { text: '   build ' }, { text: 'ok', tone: 'ok' }],
-      [{ text: '  infra    plan applied, no drift' }],
-      [{ text: '  deploy   rolling 3/3 ' }, { text: 'ok', tone: 'ok' }],
-      [{ text: '  health   all checks passing ' }],
-    ] as TerminalSegment[][],
   },
   builduo: {
     title: 'Build a complete API backend over a tea break.',
