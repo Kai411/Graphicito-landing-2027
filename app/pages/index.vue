@@ -12,6 +12,8 @@ function snapPoints(sections: HTMLElement[]) {
   const pts: number[] = [], sy = scrollY, t = stage.deck.trigger, n = stage.deck.count
   for (const s of sections) {
     if (s.id === 'work' && t && n > 1) { for (let k = 0; k < n; k++) pts.push(t.start + ((t.end - t.start) * k) / (n - 1)); continue }
+    const pin = stage.pins[s.id]
+    if (pin?.trigger && pin.count > 1) { const pt = pin.trigger; for (let k = 0; k < pin.count; k++) pts.push(pt.start + ((pt.end - pt.start) * k) / (pin.count - 1)); continue }
     pts.push(s.getBoundingClientRect().top + sy)
   }
   pts.push($ScrollTrigger.maxScroll(window))

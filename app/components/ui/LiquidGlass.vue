@@ -7,10 +7,18 @@
  * On phones and portrait screens the panel is a plain block: text sits below the 3D object instead
  * of over it, and native touch scrolling would make a WebGL lens trail behind the panel.
  */
-withDefaults(defineProps<{ as?: string }>(), { as: 'div' })
+const props = withDefaults(defineProps<{
+  as?: string
+  /** Below 1 magnifies the scene behind it (a loupe). Panels use 0.93. */
+  zoom?: number
+  /** Legibility tint: 1 for panels that hold text, near 0 for a clear lens. */
+  tint?: number
+  /** No built-in padding or radius: the caller styles the shape (capsules, lenses). */
+  bare?: boolean
+}>(), { as: 'div', zoom: 0.93, tint: 1, bare: false })
 const el = ref<HTMLElement | null>(null)
 const { registerGlass, unregisterGlass } = useStage()
-onMounted(() => { if (el.value) registerGlass(el.value) })
+onMounted(() => { if (el.value) registerGlass(el.value, { zoom: props.zoom, tint: props.tint }) })
 onBeforeUnmount(() => { if (el.value) unregisterGlass(el.value) })
 </script>
 
@@ -18,7 +26,7 @@ onBeforeUnmount(() => { if (el.value) unregisterGlass(el.value) })
   <component
     :is="as"
     ref="el"
-    class="lg relative box-border rounded-(--gr) p-(--gpad) [--gpad:clamp(32px,3.6vw,56px)] [--gr:32px] stacked:[--gpad:0px] stacked:[--gr:0px]"
+    :class="bare ? 'lg relative box-border' : 'lg relative box-border rounded-(--gr) p-(--gpad) [--gpad:clamp(32px,3.6vw,56px)] [--gr:32px] stacked:[--gpad:0px] stacked:[--gr:0px]'"
   >
     <slot />
   </component>

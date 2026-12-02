@@ -1,7 +1,7 @@
 // Raymarched device stack (browser, phone, ring, cube) rendered half real, half ordered dither,
-// with liquid-glass refraction for up to 4 rounded panels passed in as rects.
+// with liquid-glass refraction for up to 8 rounded panels passed in as rects.
 
-export const MAX_GLASS = 4
+export const MAX_GLASS = 8
 
 export const VERTEX = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`
 
@@ -11,6 +11,7 @@ uniform vec2 R;uniform float T;uniform vec2 M;uniform vec2 OFF;uniform float SC;
 uniform float SEAM;uniform float EX;uniform float CO;uniform float CELL;uniform float DARK;
 uniform vec3 PAPER;uniform vec3 RED;uniform vec3 STEEL;uniform float PULSE;
 uniform vec4 GR[${MAX_GLASS}];uniform float GRR[${MAX_GLASS}];uniform float GN;uniform float BEV;
+uniform vec2 GP[${MAX_GLASS}]; // per glass: zoom (q scale, <1 magnifies) and tint toward paper
 
 mat2 r2(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 float box(vec3 p,vec3 b,float r){vec3 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
@@ -108,7 +109,7 @@ float glyph(vec2 p,float a){
 void main(){
   // liquid glass: inside a panel, sample the scene through a lens.
   // The centre magnifies slightly, the rim bends light outward like a thick glass edge.
-  vec2 fc=gl_FragCoord.xy; float gin=0.; float edge=0.; vec2 gn=vec2(0.);
+  vec2 fc=gl_FragCoord.xy; float gin=0.; float edge=0.; vec2 gn=vec2(0.); float gt=0.;
   for(int i=0;i<${MAX_GLASS};i++){
     if(float(i)>=GN) break;
     vec4 g=GR[i]; vec2 hs=g.zw*0.5; vec2 c=g.xy+hs; vec2 q=gl_FragCoord.xy-c;
@@ -119,8 +120,8 @@ void main(){
       float e=clamp(1.+d/bev,0.,1.);
       vec2 n=normalize(vec2(sdRR(q+vec2(1.,0.),hs,r)-sdRR(q-vec2(1.,0.),hs,r),sdRR(q+vec2(0.,1.),hs,r)-sdRR(q-vec2(0.,1.),hs,r))+1e-5);
       float lens=pow(e,2.4);
-      fc=c+q*0.93+n*lens*bev*1.7;
-      gin=1.; edge=e; gn=n;
+      fc=c+q*GP[i].x+n*lens*bev*1.7;
+      gin=1.; edge=e; gn=n; gt=GP[i].y;
     }
   }
   vec2 uv=(fc-0.5*R)/min(R.x,R.y);
@@ -172,7 +173,7 @@ void main(){
   if(gin>0.5){
     // tint for legibility, then a specular rim lit from the top left
     // lighten what is seen through the glass so text on it stays legible
-    col=mix(col,PAPER,DARK>0.5?0.5:0.58);
+    col=mix(col,PAPER,gt);
     float s1=pow(edge,7.)*max(dot(gn,normalize(vec2(-0.7,0.7))),0.);
     float s2=pow(edge,7.)*max(dot(gn,normalize(vec2(0.7,-0.7))),0.)*0.55;
     float glow=pow(edge,3.)*0.12;

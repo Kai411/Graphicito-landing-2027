@@ -10,15 +10,18 @@ export type StageState = Record<StageKey, number>
 export const DESKTOP_POSES: StageState[] = [
   { ox: 0.58, oy: -0.02, sc: 0.95, rx: 0.42, ry: -0.26, seam: -0.15, ex: 0, co: 0 }, // hero
   { ox: 0, oy: 0, sc: 0.9, rx: 0, ry: -0.2, seam: 0.1, ex: 0.2, co: 0 }, // work (covered)
-  { ox: -0.6, oy: -0.02, sc: 0.8, rx: -0.38, ry: -0.22, seam: -0.2, ex: 0.12, co: 0 }, // services
-  { ox: 0.56, oy: 0, sc: 0.82, rx: 0.5, ry: -0.32, seam: 0.02, ex: 1, co: 0 }, // infrastructure
+  { ox: -0.45, oy: -0.02, sc: 0.8, rx: -0.38, ry: -0.22, seam: -0.2, ex: 0.12, co: 0 }, // services
+  { ox: 0.56, oy: 0.13, sc: 0.74, rx: 0.5, ry: -0.32, seam: 0.02, ex: 1, co: 0 }, // infrastructure
   { ox: 0.55, oy: 0, sc: 0.9, rx: 0.35, ry: -0.25, seam: 0.1, ex: 0.4, co: 0.5 }, // builduo (covered)
   { ox: 0.5, oy: 0, sc: 0.95, rx: 0.5, ry: -0.3, seam: -0.05, ex: 0, co: 1 }, // contact
 ]
 // Phones and portrait: the object sits in the top third, clear of the text below it.
 export const STACKED_POSES: StageState[] = DESKTOP_POSES.map(p => ({ ...p, ox: 0, oy: 0.6, sc: 0.78, ex: p.ex * 0.6 }))
 
-export interface GlassEntry { el: HTMLElement }
+/** zoom < 1 magnifies what's behind (panels 0.93, a loupe ~0.6); tint 1 = the panel legibility tint, 0 = clear. */
+export interface GlassOptions { zoom?: number; tint?: number }
+export interface GlassEntry extends GlassOptions { el: HTMLElement }
+export interface PinInfo { trigger: { start: number; end: number } | null; count: number }
 
 export const stage = {
   sections: [] as HTMLElement[],
@@ -28,11 +31,13 @@ export const stage = {
   intro: { off: 2.6 },
   glass: [] as GlassEntry[],
   deck: { trigger: null as null | { start: number; end: number }, count: 0 },
+  /** Other pinned, stepped screens by section id; each step is a snap point. */
+  pins: {} as Record<string, PinInfo>,
 }
 
 export function useStage() {
-  function registerGlass(el: HTMLElement) {
-    if (!stage.glass.some(g => g.el === el)) stage.glass.push({ el })
+  function registerGlass(el: HTMLElement, opts: GlassOptions = {}) {
+    if (!stage.glass.some(g => g.el === el)) stage.glass.push({ el, ...opts })
   }
   function unregisterGlass(el: HTMLElement) {
     stage.glass = stage.glass.filter(g => g.el !== el)

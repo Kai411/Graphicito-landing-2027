@@ -36,7 +36,7 @@ onMounted(() => {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
   const loc = gl.getAttribLocation(pr, 'p')
   gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-  const names = ['R', 'T', 'M', 'OFF', 'SC', 'ROT', 'SEAM', 'EX', 'CO', 'CELL', 'DARK', 'PAPER', 'RED', 'STEEL', 'GR', 'GRR', 'GN', 'BEV', 'PULSE'] as const
+  const names = ['R', 'T', 'M', 'OFF', 'SC', 'ROT', 'SEAM', 'EX', 'CO', 'CELL', 'DARK', 'PAPER', 'RED', 'STEEL', 'GR', 'GRR', 'GN', 'BEV', 'PULSE', 'GP'] as const
   const u = Object.fromEntries(names.map(n => [n, gl.getUniformLocation(pr, n)])) as Record<typeof names[number], WebGLUniformLocation | null>
 
   // Render below device resolution on purpose: the dither reads as pixels, and it keeps phones cool.
@@ -85,7 +85,7 @@ onMounted(() => {
   }
   const covered = () => stage.opaque.some((el) => { const r = el.getBoundingClientRect(); return r.top <= 1 && r.bottom >= innerHeight - 1 })
 
-  const gr = new Float32Array(MAX_GLASS * 4), grr = new Float32Array(MAX_GLASS)
+  const gr = new Float32Array(MAX_GLASS * 4), grr = new Float32Array(MAX_GLASS), gp = new Float32Array(MAX_GLASS * 2)
   const uploadGlass = () => {
     let n = 0
     const sx = cv.width / box.width, sy = cv.height / box.height
@@ -99,9 +99,11 @@ onMounted(() => {
       // canvas pixels, origin bottom-left, measured against the canvas box so lens and CSS rim coincide
       gr.set([(r.left - box.left) * sx, (box.bottom - r.bottom) * sy, r.width * sx, r.height * sy], n * 4)
       grr[n] = rad * sx
+      gp[n * 2] = g.zoom ?? 0.93
+      gp[n * 2 + 1] = (g.tint ?? 1) * (palette.dark ? 0.5 : 0.58)
       n++
     }
-    gl.uniform4fv(u.GR, gr); gl.uniform1fv(u.GRR, grr); gl.uniform1f(u.GN, n); gl.uniform1f(u.BEV, 34 * sx)
+    gl.uniform4fv(u.GR, gr); gl.uniform1fv(u.GRR, grr); gl.uniform2fv(u.GP, gp); gl.uniform1f(u.GN, n); gl.uniform1f(u.BEV, 34 * sx)
   }
 
   const t0 = performance.now()

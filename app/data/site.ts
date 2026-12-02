@@ -66,6 +66,14 @@ export const site = {
       { title: 'AI and data', body: 'Applied AI and data analysis for problems off-the-shelf tools can’t solve.' },
     ],
     terminalLabel: 'Example deployment log',
+    /** The same run as the terminal log, as pipeline stages (wide screens). */
+    pipeline: [
+      { label: 'push', detail: 'git push origin main' },
+      { label: 'ci', detail: 'lint · test · build' },
+      { label: 'infra', detail: 'plan applied, no drift' },
+      { label: 'deploy', detail: 'rolling 3/3' },
+      { label: 'health', detail: 'all checks passing' },
+    ],
     terminal: [
       [{ text: '$', tone: 'dim' }, { text: ' git push origin main' }],
       [{ text: '  ci       lint ' }, { text: 'ok', tone: 'ok' }, { text: '   test ' }, { text: 'ok', tone: 'ok' }, { text: '   build ' }, { text: 'ok', tone: 'ok' }],

@@ -31,7 +31,7 @@ Netlify builds from `netlify.toml`: `npm run generate`, publishing `dist` on Nod
 
 ## Liquid glass
 
-The glass is real refraction, not `backdrop-filter`. Each `LiquidGlass` registers its element. `DitherStage` passes up to 4 panel rectangles to the shader (`utils/stageShader.ts`). Inside a panel, the scene and its dither grid are sampled through a lens: the centre magnifies, the rim bends light outward, the view is lightened for legibility, and a specular rim is lit from the top-left. CSS adds only the edge highlight and the shadow. Without WebGL, or with reduced transparency, panels fall back to a solid tint.
+The glass is real refraction, not `backdrop-filter`. Each `LiquidGlass` registers its element. `DitherStage` passes up to 8 glass rectangles to the shader (`utils/stageShader.ts`), each with its own zoom and tint (`<LiquidGlass :zoom :tint bare>`), so the same system draws text panels, the Services loupe and the Infrastructure pipeline capsules. Inside a panel, the scene and its dither grid are sampled through a lens: the centre magnifies, the rim bends light outward, the view is lightened for legibility, and a specular rim is lit from the top-left. CSS adds only the edge highlight and the shadow. Without WebGL, or with reduced transparency, panels fall back to a solid tint.
 
 Glass is used on wide layouts only. On phones and portrait screens the text sits below the 3D object, and native touch scrolling would make a WebGL lens lag behind its panel.
 
