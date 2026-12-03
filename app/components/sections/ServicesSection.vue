@@ -153,22 +153,26 @@ onBeforeUnmount(() => cleanups.forEach(f => f()))
               <div data-depth="1.25" class="absolute top-[42%] right-[4%] h-[11%] w-[30%] rounded-full bg-ink" />
             </template>
             <template v-else-if="i === 1">
-              <!-- a phone: bezel, island, home bar, an app grid, and one red app popping forward -->
-              <div data-depth="0.15" class="absolute top-[8%] left-1/2 aspect-[9/18.5] h-[84%] -translate-x-1/2 rounded-[clamp(18px,2.6vw,36px)] bg-on-panel p-[4.5%] stacked:rounded-[16px]">
-                <div class="relative size-full overflow-visible rounded-[clamp(13px,2vw,28px)] bg-panel stacked:rounded-[12px]">
-                  <span class="absolute top-[2.5%] left-1/2 h-[3.2%] w-[32%] -translate-x-1/2 rounded-full bg-on-panel" />
-                  <span
-                    v-for="(c, j) in 12"
-                    :key="c"
-                    class="absolute aspect-square w-[22%] rounded-[24%]"
-                    :class="j === 4 ? 'border-2 border-dashed border-on-panel-2/70' : 'bg-on-panel-2/55'"
-                    :style="{ left: `${9 + (j % 3) * 30}%`, top: `${12 + Math.floor(j / 3) * 15}%` }"
-                  />
-                  <span class="absolute top-[76%] left-[7%] h-[13%] w-[86%] rounded-[22%] bg-on-panel-2/30" />
-                  <span class="absolute bottom-[2.5%] left-1/2 h-[1.4%] w-[36%] -translate-x-1/2 rounded-full bg-on-panel-2" />
-                  <span data-depth="1.1" class="absolute top-[27%] left-[39%] aspect-square w-[22%] scale-[1.45] rounded-[24%] bg-brand">
-                    <span class="absolute -top-[14%] -right-[14%] size-[34%] rounded-full bg-on-panel" />
-                  </span>
+              <!-- a phone: bezel, island, home bar, an app grid, and one red app popping forward.
+                   Radii are in container units of the phone's width so they scale together, and the
+                   screen's radius is the body's minus the bezel, so the two curves stay concentric. -->
+              <div data-depth="0.15" class="@container absolute top-[8%] left-1/2 aspect-[9/16] h-[84%] -translate-x-1/2">
+                <div class="size-full rounded-[15cqw] bg-on-panel p-[4.5cqw]">
+                  <div class="relative size-full rounded-[10.5cqw] bg-panel">
+                    <span class="absolute top-[3cqw] left-1/2 h-[6cqw] w-[30%] -translate-x-1/2 rounded-full bg-on-panel" />
+                    <span
+                      v-for="(c, j) in 12"
+                      :key="c"
+                      class="absolute aspect-square w-[22%] rounded-[5.5cqw]"
+                      :class="j === 4 ? 'border-2 border-dashed border-on-panel-2/70' : 'bg-on-panel-2/55'"
+                      :style="{ left: `${9 + (j % 3) * 30}%`, top: `${13 + Math.floor(j / 3) * 16}%` }"
+                    />
+                    <span class="absolute bottom-[7.5cqw] left-[5cqw] right-[5cqw] h-[22cqw] rounded-[8cqw] bg-on-panel-2/30" />
+                    <span class="absolute bottom-[2.6cqw] left-1/2 h-[1.6cqw] w-[34%] -translate-x-1/2 rounded-full bg-on-panel-2" />
+                    <span data-depth="1.1" class="absolute top-[29%] left-[39%] aspect-square w-[22%] scale-[1.4] rounded-[5.5cqw] bg-brand">
+                      <span class="absolute -top-[14%] -right-[14%] size-[34%] rounded-full bg-on-panel" />
+                    </span>
+                  </div>
                 </div>
               </div>
             </template>
