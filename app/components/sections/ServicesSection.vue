@@ -88,7 +88,8 @@ onMounted(() => {
         s.el.style.visibility = d > 1.15 ? 'hidden' : 'visible'
         if (s.shade) s.shade.style.opacity = shade.toFixed(3)
         // layered illustration: deeper shapes lag further behind while the slab travels
-        const lag = Math.max(-1, Math.min(1, d))
+        // (only on the way in; once a slab settles, its picture stays put, even in the pile)
+        const lag = Math.max(0, Math.min(1, d))
         for (const sh of s.shapes) sh.el.style.transform = `translate3d(${(lag * sh.k * -40).toFixed(1)}px,${(lag * sh.k * 150).toFixed(1)}px,0) rotate(${(lag * sh.k * 10).toFixed(2)}deg)`
       })
     }
@@ -152,12 +153,24 @@ onBeforeUnmount(() => cleanups.forEach(f => f()))
               <div data-depth="1.25" class="absolute top-[42%] right-[4%] h-[11%] w-[30%] rounded-full bg-ink" />
             </template>
             <template v-else-if="i === 1">
-              <div data-depth="0.15" class="absolute top-[10%] left-[30%] h-[80%] w-[32%] rounded-[30px] bg-on-panel stacked:rounded-[18px]" />
-              <div data-depth="0.45" class="absolute top-[20%] left-[35%] h-[24%] w-[22%] rounded-xl bg-brand" />
-              <div data-depth="0.6" class="absolute top-[50%] left-[35%] h-[4%] w-[22%] rounded bg-on-panel-2" />
-              <div data-depth="0.7" class="absolute top-[58%] left-[35%] h-[4%] w-[16%] rounded bg-on-panel-2" />
-              <div data-depth="0.8" class="absolute top-[70%] left-[35%] h-[9%] w-[22%] rounded-full bg-panel" />
-              <div data-depth="1.2" class="absolute top-[28%] left-[52%] h-[13%] w-[40%] rounded-2xl bg-brand" />
+              <!-- a phone: bezel, island, home bar, an app grid, and one red app popping forward -->
+              <div data-depth="0.15" class="absolute top-[8%] left-1/2 aspect-[9/18.5] h-[84%] -translate-x-1/2 rounded-[clamp(18px,2.6vw,36px)] bg-on-panel p-[4.5%] stacked:rounded-[16px]">
+                <div class="relative size-full overflow-visible rounded-[clamp(13px,2vw,28px)] bg-panel stacked:rounded-[12px]">
+                  <span class="absolute top-[2.5%] left-1/2 h-[3.2%] w-[32%] -translate-x-1/2 rounded-full bg-on-panel" />
+                  <span
+                    v-for="(c, j) in 12"
+                    :key="c"
+                    class="absolute aspect-square w-[22%] rounded-[24%]"
+                    :class="j === 4 ? 'border-2 border-dashed border-on-panel-2/70' : 'bg-on-panel-2/55'"
+                    :style="{ left: `${9 + (j % 3) * 30}%`, top: `${12 + Math.floor(j / 3) * 15}%` }"
+                  />
+                  <span class="absolute top-[76%] left-[7%] h-[13%] w-[86%] rounded-[22%] bg-on-panel-2/30" />
+                  <span class="absolute bottom-[2.5%] left-1/2 h-[1.4%] w-[36%] -translate-x-1/2 rounded-full bg-on-panel-2" />
+                  <span data-depth="1.1" class="absolute top-[27%] left-[39%] aspect-square w-[22%] scale-[1.45] rounded-[24%] bg-brand">
+                    <span class="absolute -top-[14%] -right-[14%] size-[34%] rounded-full bg-on-panel" />
+                  </span>
+                </div>
+              </div>
             </template>
             <template v-else-if="i === 2">
               <div data-depth="0.15" class="absolute top-[14%] left-[8%] h-[48%] w-[56%] rounded-2xl border-2 border-dashed border-ink" />
