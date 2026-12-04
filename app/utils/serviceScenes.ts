@@ -39,15 +39,13 @@ function cursor(o: C, x: number, y: number, s = 1) {
 }
 const smooth = (t: number) => t * t * (3 - 2 * t)
 
-/** Web development: a browser whose layout reflows, a cursor at work. */
+/** Web development: a page whose layout reflows, a cursor at work. */
 function web(o: C, t: number) {
   ground(o)
   const b = Math.sin(t * 1.2) * 3
   shadow(o, 140, 192, 118, 13)
   fillRR(o, 36, 22 + b, 208, 156, 9, '#ffffff')
-  rr(o, 36, 22 + b, 208, 18, 9); o.fillStyle = '#1a1a1a'; o.fill(); o.fillRect(36, 31 + b, 208, 9)
-  o.fillStyle = '#ffffff'; [48, 57, 66].forEach(x => { o.beginPath(); o.arc(x, 31 + b, 2.4, 0, 7); o.fill() })
-  fillRR(o, 86, 27 + b, 120, 8, 4, '#3a3a3a')
+  fillRR(o, 50, 34 + b, 64, 8, 4, '#1a1a1a'); fillRR(o, 170, 34 + b, 60, 8, 4, '#b0b0b0')
   fillRR(o, 50, 52 + b, 116, 50, 5, lin(o, 50, 52, 166, 102, '#1e1e1e', '#7a7a7a'))
   ;[[176, 58, 54], [176, 69, 42], [176, 80, 48]].forEach(([x, y, w]) => fillRR(o, x!, y! + b, w!, 6, 3, '#9a9a9a'))
   fillRR(o, 176, 91 + b, 34, 10, 5, '#1a1a1a')

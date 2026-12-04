@@ -48,7 +48,8 @@ export class SceneDither {
     return smooth(clamp01((f - 0.12) / 0.76))
   }
 
-  render(pos: number, t: number, ink: number[], paper: number[], edge: number[]) {
+  /** `cell` > 1 renders in coarser square pixels (used to resolve a scene as it arrives). */
+  render(pos: number, t: number, ink: number[], paper: number[], edge: number[], cell = 1) {
     const W = SCENE_W, H = SCENE_H, last = SCENES.length - 1
     const k = Math.max(0, Math.min(last, Math.floor(pos)))
     const tr = k >= last ? 0 : SceneDither.mix(pos)
@@ -80,9 +81,15 @@ export class SceneDither {
         if (edgeHit) { px[y * W + x] = ((x + y) & 1) ? E : P; continue }
         let sx = x + (src === B ? sh : -sh)
         sx = sx < 0 ? 0 : sx >= W ? W - 1 : sx
-        const i = (y * W + sx) * 4
+        let sy = y, th: number
+        if (cell > 1) {
+          const qx = (sx / cell) | 0, qy = (y / cell) | 0
+          sx = Math.min(W - 1, qx * cell + (cell >> 1)); sy = Math.min(H - 1, qy * cell + (cell >> 1))
+          th = B8[(qy & 7) * 8 + (qx & 7)]!
+        } else th = B8[row8 + (x & 7)]!
+        const i = (sy * W + sx) * 4
         const l = (src[i]! * 0.299 + src[i + 1]! * 0.587 + src[i + 2]! * 0.114) / 255
-        px[y * W + x] = l > B8[row8 + (x & 7)]! ? P : I
+        px[y * W + x] = l > th ? P : I
       }
     }
     this.tctx.putImageData(this.img, 0, 0)
