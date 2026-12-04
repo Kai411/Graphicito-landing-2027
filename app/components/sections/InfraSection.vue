@@ -2,13 +2,13 @@
 import { site } from '~/data/site'
 
 /**
- * Infrastructure: a deploy run mapped around the exploded 3D stack.
+ * Infrastructure: a deploy run beside the exploded 3D stack.
  *
- * The screen is transparent, so the stage's device stack sits behind it, opened up. Five stage tags
- * are scattered around it on a zigzag route. As the screen arrives they fly in from depth (scrubbed).
- * Once on view, a run loops: a packet travels the dotted route, and each tag it reaches fills with
- * brand colour as a block dither and reports ok; at the end the fills dissolve away and it starts
- * again. Phones and portrait screens list the tags in order; reduced motion shows them still.
+ * The screen is transparent, so the stage's device stack sits behind it, opened up, to the right.
+ * The five stages are one tidy column on a dotted rail. As the screen arrives they slide in
+ * (scrubbed). Once on view, a run loops: a packet travels down the rail, and each stage it reaches
+ * fills with brand colour as a block dither and reports ok; at the end the fills dissolve away and it
+ * starts again. Reduced motion shows the column still.
  */
 const s = site.infra
 const sectionRef = ref<{ $el: HTMLElement } | null>(null)
@@ -19,15 +19,6 @@ const svgBox = ref('0 0 100 100')
 const { $gsap, $ScrollTrigger } = useNuxtApp()
 const { palette } = useTheme()
 const cleanups: Array<() => void> = []
-
-/** Where each tag sits in the map, as % of its box: a zigzag that leaves the object's centre clear. */
-const SPOTS = [
-  { left: '6%', top: '2%' },
-  { left: '40%', top: '14%' },
-  { left: '0%', top: '40%' },
-  { left: '36%', top: '61%' },
-  { left: '9%', top: '84%' },
-]
 
 onMounted(() => {
   const map = mapEl.value!
@@ -46,12 +37,13 @@ onMounted(() => {
   if (prefersReducedMotion()) return
   const sec = sectionRef.value!.$el
 
-  // route through the tag centres, in the map's own pixels
+  // the rail runs down the left of the column, through each stage's middle
+  const RAIL = 7
   let pts: Array<[number, number]> = []
   const route = () => {
     const mr = map.getBoundingClientRect()
     if (!mr.width) return
-    pts = tags.map((t) => { const r = t.getBoundingClientRect(); return [r.left - mr.left + r.width / 2, r.top - mr.top + r.height / 2] })
+    pts = tags.map((t) => { const r = t.getBoundingClientRect(); return [RAIL, r.top - mr.top + r.height / 2] })
     svgBox.value = `0 0 ${Math.round(mr.width)} ${Math.round(mr.height)}`
     pathEl.value?.setAttribute('points', pts.map(p => p.join(',')).join(' '))
   }
@@ -62,7 +54,7 @@ onMounted(() => {
   // fly in from depth, scrubbed
   const fly = $gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top 85%', end: 'top 10%', scrub: 0.8 } })
   tags.forEach((t, i) => {
-    fly.from(t, { z: -600 - i * 120, y: 120, rotationX: 50, rotationY: i % 2 ? -30 : 30, opacity: 0, ease: 'power3.out', duration: 1 }, i * 0.16)
+    fly.from(t, { x: 80, opacity: 0, ease: 'power3.out', duration: 1 }, i * 0.14)
   })
   fly.from(pathEl.value, { opacity: 0, duration: 0.6 }, 0.7)
 
@@ -111,20 +103,22 @@ onBeforeUnmount(() => cleanups.forEach(f => f()))
         ref="mapEl"
         role="img"
         :aria-label="s.terminalLabel"
-        class="relative h-[min(64vh,540px)] perspective-[1100px] stacked:flex stacked:h-auto stacked:flex-col stacked:gap-2"
+        class="relative flex w-[min(100%,400px)] flex-col gap-[clamp(10px,1.9vh,16px)] pl-8 stacked:w-full"
       >
-        <svg aria-hidden="true" class="absolute inset-0 size-full overflow-visible stacked:hidden" :viewBox="svgBox" preserveAspectRatio="none">
-          <polyline ref="pathEl" fill="none" class="route stroke-ink/60" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="square" />
+        <svg aria-hidden="true" class="absolute inset-0 size-full overflow-visible" :viewBox="svgBox" preserveAspectRatio="none">
+          <polyline ref="pathEl" fill="none" class="route stroke-ink/50" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="square" />
         </svg>
-        <i ref="packetEl" aria-hidden="true" class="absolute top-[-5px] left-[-5px] z-[3] size-2.5 bg-brand shadow-[0_0_0_3px_var(--color-paper)] stacked:hidden" />
+        <i ref="packetEl" aria-hidden="true" class="absolute top-[-5px] left-[-5px] z-[3] size-2.5 bg-brand shadow-[0_0_0_3px_var(--color-paper)]" />
         <div
           v-for="(b, i) in s.pipeline"
           :key="b.label"
           data-tag
-          class="tag absolute z-[2] w-[min(60%,350px)] overflow-hidden rounded-[12px] bg-paper ring-2 ring-ink will-change-transform stacked:static stacked:w-full"
-          :style="SPOTS[i]"
+          class="tag relative z-[2] rounded-[12px] bg-paper ring-2 ring-ink will-change-transform"
         >
-          <canvas width="96" height="20" aria-hidden="true" class="absolute inset-0 size-full [image-rendering:pixelated]" />
+          <i aria-hidden="true" class="absolute top-1/2 -left-[29px] size-2 -translate-y-1/2 bg-ink" />
+          <span class="absolute inset-0 overflow-hidden rounded-[12px]">
+            <canvas width="96" height="20" aria-hidden="true" class="absolute inset-0 size-full [image-rendering:pixelated]" />
+          </span>
           <div class="relative flex items-center gap-3 px-4 py-[clamp(10px,1.6vh,14px)] font-mono transition-colors duration-150">
             <span class="text-[0.6875rem] opacity-60">{{ String(i + 1).padStart(2, '0') }}</span>
             <span class="w-[6ch] shrink-0 text-base font-semibold stacked:text-sm">{{ b.label }}</span>
