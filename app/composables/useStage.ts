@@ -10,7 +10,7 @@ export type StageState = Record<StageKey, number>
 export const DESKTOP_POSES: StageState[] = [
   { ox: 0.58, oy: -0.02, sc: 0.95, rx: 0.42, ry: -0.26, seam: -0.15, ex: 0, co: 0 }, // hero
   { ox: 0, oy: 0, sc: 0.9, rx: 0, ry: -0.2, seam: 0.1, ex: 0.2, co: 0 }, // work (covered)
-  { ox: -0.45, oy: -0.02, sc: 0.8, rx: -0.38, ry: -0.22, seam: -0.2, ex: 0.12, co: 0 }, // services
+  { ox: 0.64, oy: 0.2, sc: 0.74, rx: 0.4, ry: -0.3, seam: -0.2, ex: 0.12, co: 0 }, // services (behind the dither screen)
   { ox: 0.56, oy: 0.13, sc: 0.74, rx: 0.5, ry: -0.32, seam: 0.02, ex: 1, co: 0 }, // infrastructure
   { ox: 0.55, oy: 0, sc: 0.9, rx: 0.35, ry: -0.25, seam: 0.1, ex: 0.4, co: 0.5 }, // builduo (covered)
   { ox: 0.5, oy: 0, sc: 0.95, rx: 0.5, ry: -0.3, seam: -0.05, ex: 0, co: 1 }, // contact
