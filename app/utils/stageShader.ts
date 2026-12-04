@@ -173,7 +173,7 @@ void main(){
   if(gin>0.5){
     // tint for legibility, then a specular rim lit from the top left
     // lighten what is seen through the glass so text on it stays legible
-    col=mix(col,PAPER,gt);
+    col=mix(col,PAPER,clamp(gt,0.,1.));
     float s1=pow(edge,7.)*max(dot(gn,normalize(vec2(-0.7,0.7))),0.);
     float s2=pow(edge,7.)*max(dot(gn,normalize(vec2(0.7,-0.7))),0.)*0.55;
     float glow=pow(edge,3.)*0.12;

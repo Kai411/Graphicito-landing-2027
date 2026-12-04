@@ -183,7 +183,7 @@ onBeforeUnmount(() => cleanups.forEach(f => f()))
               <div data-tile class="relative will-change-transform">
                 <canvas :ref="(el) => { if (el) tileCanvases[i] = el as HTMLCanvasElement }" aria-hidden="true" class="block aspect-[4/3] w-full max-h-[58svh] rounded-[20px] bg-paper object-cover ring-2 ring-ink [image-rendering:pixelated]" />
               </div>
-              <LiquidGlass data-card :zoom="0.86" :tint="1" class="mt-[18svh] will-change-transform" :aria-current="active === i + 1 ? 'step' : undefined">
+              <LiquidGlass data-card :zoom="0.86" :tint="1.7" class="mt-[18svh] will-change-transform" :aria-current="active === i + 1 ? 'step' : undefined">
                 <p class="font-mono text-sm text-brand">{{ pad(i) }} of {{ pad(n - 1) }}</p>
                 <h3 class="mt-3 font-display text-[clamp(2.25rem,min(4.4vw,8vh),4.5rem)] leading-[0.98] font-extrabold tracking-[-0.03em] [overflow-wrap:normal] [font-stretch:115%]">{{ s.title }}</h3>
                 <p class="mt-5 max-w-[30ch] text-lead leading-relaxed text-ink">{{ s.description }}</p>
