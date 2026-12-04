@@ -2,93 +2,104 @@
 import { site } from '~/data/site'
 
 /**
- * Infrastructure: a deploy run beside the exploded 3D stack.
+ * Infrastructure: a deploy run you scroll through.
  *
- * The screen is transparent, so the stage's device stack sits behind it, opened up, to the right.
- * The five stages are one tidy column on a dotted rail. As the screen arrives they slide in
- * (scrubbed). Once on view, a run loops: a packet travels down the rail, and each stage it reaches
- * fills with brand colour as a block dither and reports ok; at the end the fills dissolve away and it
- * starts again. Reduced motion shows the column still.
+ * Wide screens with motion: the screen pins for five steps, one per stage of an example run. A
+ * capsule of liquid glass steps down the stage list onto the current stage, stretching as it moves
+ * and lensing the dithered scene behind it. Each stage it passes fills its dithered bar and reports
+ * ok, and the 3D stack to the right opens a little further with every stage.
+ * Phones, portrait screens and reduced motion: the finished run, listed.
  */
 const s = site.infra
+const n = s.pipeline.length
+const story = ref(false)
+const active = ref(n - 1)
 const sectionRef = ref<{ $el: HTMLElement } | null>(null)
-const mapEl = ref<HTMLElement | null>(null)
-const pathEl = ref<SVGPolylineElement | null>(null)
-const packetEl = ref<HTMLElement | null>(null)
-const svgBox = ref('0 0 100 100')
+const listEl = ref<HTMLElement | null>(null)
+const lensEl = ref<HTMLElement | null>(null)
+const bars: HTMLCanvasElement[] = []
 const { $gsap, $ScrollTrigger } = useNuxtApp()
-const { palette } = useTheme()
+const { palette, paletteVersion } = useTheme()
 const cleanups: Array<() => void> = []
+const pad = (k: number) => String(k + 1).padStart(2, '0')
+
+function go(k: number) {
+  const t = stage.pins.infrastructure?.trigger
+  if (!t) return
+  scrollToY(t.start + ((t.end - t.start) * k) / (n - 1))
+}
 
 onMounted(() => {
-  const map = mapEl.value!
-  const tags = [...map.querySelectorAll<HTMLElement>('[data-tag]')]
-  const fills = tags.map(t => t.querySelector<HTMLCanvasElement>('canvas')!)
-  const oks = tags.map(t => t.querySelector<HTMLElement>('[data-ok]')!)
-  const state = tags.map(() => ({ f: 0 }))
-  const paint = (i: number) => {
-    const f = state[i]!.f
-    ditherWipe(fills[i]!, f, palette.brand)
-    tags[i]!.classList.toggle('lit', f > 0.55)
-  }
-  tags.forEach((_, i) => paint(i))
-  const stopTheme = watch(useTheme().paletteVersion, () => tags.forEach((_, i) => paint(i)))
-  cleanups.push(stopTheme)
+  const fills = bars.map(() => 1)
+  const paint = () => bars.forEach((c, i) => ditherWipe(c, fills[i]!, palette.brand))
+  paint()
+  cleanups.push(watch(paletteVersion, paint))
   if (prefersReducedMotion()) return
   const sec = sectionRef.value!.$el
+  const mm = $gsap.matchMedia()
+  mm.add('(min-width: 48rem) and (min-aspect-ratio: 19/20)', () => {
+    story.value = true
+    const st = { pos: 0 }
+    const tween = $gsap.to(st, {
+      pos: n - 1,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: sec,
+        start: 'top top',
+        end: () => `+=${Math.round((n - 1) * innerHeight * 0.7)}`,
+        pin: true,
+        scrub: 1,
+        invalidateOnRefresh: true,
+        onRefresh: (self: { start: number; end: number }) => { stage.pins.infrastructure = { trigger: self, count: n } },
+      },
+    })
+    stage.pins.infrastructure = { trigger: tween.scrollTrigger ?? null, count: n }
+    nextTick(() => $ScrollTrigger.refresh())
 
-  // the rail runs down the left of the column, through each stage's middle
-  const RAIL = 7
-  let pts: Array<[number, number]> = []
-  const route = () => {
-    const mr = map.getBoundingClientRect()
-    if (!mr.width) return
-    pts = tags.map((t) => { const r = t.getBoundingClientRect(); return [RAIL, r.top - mr.top + r.height / 2] })
-    svgBox.value = `0 0 ${Math.round(mr.width)} ${Math.round(mr.height)}`
-    pathEl.value?.setAttribute('points', pts.map(p => p.join(',')).join(' '))
-  }
-  const ro = new ResizeObserver(route)
-  ro.observe(map)
-  cleanups.push(() => ro.disconnect())
+    let rows: HTMLElement[] = []
+    nextTick(() => { rows = [...listEl.value!.querySelectorAll<HTMLElement>('[data-row]')] })
+    let last = 0, stretch = 0
+    const tick = (_: number, dt: number) => {
+      const r = sec.getBoundingClientRect()
+      if (r.bottom < 0 || r.top > innerHeight || !rows.length) return
+      const p = st.pos
+      const vel = (p - last) / Math.max(0.008, dt / 1000); last = p
+      stretch += (Math.min(0.9, Math.abs(vel) * 0.35) - stretch) * 0.15
+      const k = Math.round(p)
+      if (k !== active.value) active.value = k
+      stage.inf.ex = (p / (n - 1)) * 1.05
+      stage.inf.rot = (p / (n - 1)) * -0.18
 
-  // fly in from depth, scrubbed
-  const fly = $gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top 85%', end: 'top 10%', scrub: 0.8 } })
-  tags.forEach((t, i) => {
-    fly.from(t, { x: 80, opacity: 0, ease: 'power3.out', duration: 1 }, i * 0.14)
+      // the lens sits on the current row, interpolated between rows, and stretches while moving
+      const i0 = Math.min(n - 2, Math.floor(p)), f = p - i0
+      const a = rows[i0]!, b = rows[i0 + 1]!
+      const y = a.offsetTop + (b.offsetTop - a.offsetTop) * f
+      if (lensEl.value) lensEl.value.style.transform = `translate3d(0,${y.toFixed(1)}px,0) scale(${(1 - stretch * 0.04).toFixed(3)},${(1 + stretch * 0.5).toFixed(3)})`
+      rows.forEach((row, i) => {
+        const d = Math.abs(i - p), near = Math.max(0, 1 - d)
+        row.style.setProperty('--near', near.toFixed(3))
+        const fill = Math.max(0, Math.min(1, p - i + 1))
+        if (Math.abs(fill - fills[i]!) > 0.004) { fills[i] = fill; ditherWipe(bars[i]!, fill, palette.brand) }
+      })
+    }
+    $gsap.ticker.add(tick)
+    return () => {
+      $gsap.ticker.remove(tick)
+      delete stage.pins.infrastructure
+      stage.inf.ex = 0; stage.inf.rot = 0
+      story.value = false
+      active.value = n - 1
+      fills.fill(1); paint()
+    }
   })
-  fly.from(pathEl.value, { opacity: 0, duration: 0.6 }, 0.7)
-
-  // the live run: a packet hops tag to tag; each tag dithers to brand and reports ok
-  const pk = { u: 0 }
-  const placePacket = () => {
-    if (!pts.length || !packetEl.value) return
-    const seg = Math.min(pts.length - 2, Math.floor(pk.u)), f = pk.u - seg
-    const a = pts[Math.max(0, seg)]!, b = pts[Math.max(0, seg) + 1]!
-    packetEl.value.style.transform = `translate3d(${(a[0] + (b[0] - a[0]) * f).toFixed(1)}px,${(a[1] + (b[1] - a[1]) * f).toFixed(1)}px,0)`
-  }
-  const reset = () => { oks.forEach(o => { o.textContent = '··' }) }
-  reset()
-  const run = $gsap.timeline({ repeat: -1, repeatDelay: 0.4, paused: true, onRepeat: reset })
-  run.set(pk, { u: 0, onComplete: placePacket }, 0)
-  tags.forEach((_, i) => {
-    const at = i * 0.75
-    if (i > 0) run.to(pk, { u: i, duration: 0.5, ease: 'power2.inOut', onUpdate: placePacket }, at - 0.5)
-    run.to(state[i]!, { f: 1, duration: 0.4, ease: 'none', onUpdate: () => paint(i) }, at)
-      .add(() => { oks[i]!.textContent = 'ok' }, at + 0.25)
-  })
-  run.to(state, { f: 0, duration: 0.5, ease: 'none', stagger: 0.06, onUpdate: () => tags.forEach((_, i) => paint(i)) }, '+=1.4')
-  const st = $ScrollTrigger.create({
-    trigger: sec, start: 'top 40%', end: 'bottom 30%',
-    onToggle: (self: { isActive: boolean }) => (self.isActive ? run.play() : run.pause()),
-  })
-  cleanups.push(() => { fly.scrollTrigger?.kill(); fly.kill(); run.kill(); st.kill() })
+  cleanups.push(() => mm.revert())
 })
 onBeforeUnmount(() => cleanups.forEach(f => f()))
 </script>
 
 <template>
   <ScreenSection id="infrastructure" ref="sectionRef" labelledby="h-infra" stacked-align="end" class="overflow-clip">
-    <div class="wrap grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-center gap-[clamp(32px,5vw,88px)] stacked:grid-cols-1 stacked:gap-8">
+    <div class="wrap grid grid-cols-[minmax(0,5fr)_minmax(0,6fr)_minmax(0,2fr)] items-center gap-[clamp(32px,4.5vw,80px)] stacked:grid-cols-1 stacked:gap-8">
       <div class="flex flex-col gap-[clamp(20px,3.4vh,32px)]">
         <h2 id="h-infra" class="rv text-h2 stacked:text-[clamp(1.75rem,7.6vw,2.4rem)] stacked:leading-[1.08]">{{ s.title }}</h2>
         <div class="rv flex flex-col gap-5 border-t-2 border-ink pt-[clamp(18px,3vh,28px)] stacked:gap-4">
@@ -99,32 +110,26 @@ onBeforeUnmount(() => cleanups.forEach(f => f()))
         </div>
       </div>
 
-      <div
-        ref="mapEl"
-        role="img"
-        :aria-label="s.terminalLabel"
-        class="relative flex w-[min(100%,400px)] flex-col gap-[clamp(10px,1.9vh,16px)] pl-8 stacked:w-full"
-      >
-        <svg aria-hidden="true" class="absolute inset-0 size-full overflow-visible" :viewBox="svgBox" preserveAspectRatio="none">
-          <polyline ref="pathEl" fill="none" class="route stroke-ink/50" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="square" />
-        </svg>
-        <i ref="packetEl" aria-hidden="true" class="absolute top-[-5px] left-[-5px] z-[3] size-2.5 bg-brand shadow-[0_0_0_3px_var(--color-paper)]" />
+      <div ref="listEl" role="img" :aria-label="s.terminalLabel" class="rv relative flex flex-col" :class="{ story }">
+        <div v-if="story" ref="lensEl" class="pointer-events-none absolute inset-x-0 top-0 z-0 origin-center will-change-transform" aria-hidden="true">
+          <LiquidGlass bare :zoom="0.72" :tint="0.55" class="h-[var(--row)] rounded-full" />
+        </div>
         <div
           v-for="(b, i) in s.pipeline"
           :key="b.label"
-          data-tag
-          class="tag relative z-[2] rounded-[12px] bg-paper ring-2 ring-ink will-change-transform"
+          data-row
+          class="row relative z-[1] grid h-[var(--row)] grid-cols-[2.2rem_minmax(0,1fr)_auto] items-center gap-x-3 px-[clamp(18px,2vw,28px)] font-mono"
+          :aria-current="story && active === i ? 'step' : undefined"
+          @click="go(i)"
         >
-          <i aria-hidden="true" class="absolute top-1/2 -left-[29px] size-2 -translate-y-1/2 bg-ink" />
-          <span class="absolute inset-0 overflow-hidden rounded-[12px]">
-            <canvas width="96" height="20" aria-hidden="true" class="absolute inset-0 size-full [image-rendering:pixelated]" />
+          <span class="text-xs text-ink-2">{{ pad(i) }}</span>
+          <span class="label flex min-w-0 items-baseline gap-3">
+            <b class="shrink-0 font-semibold">{{ b.label }}</b>
+            <span class="detail min-w-0 truncate text-sm text-ink-2">{{ b.detail }}</span>
           </span>
-          <div class="relative flex items-center gap-3 px-4 py-[clamp(10px,1.6vh,14px)] font-mono transition-colors duration-150">
-            <span class="text-[0.6875rem] opacity-60">{{ String(i + 1).padStart(2, '0') }}</span>
-            <span class="w-[6ch] shrink-0 text-base font-semibold stacked:text-sm">{{ b.label }}</span>
-            <span class="min-w-0 truncate text-[0.8125rem] opacity-80 stacked:text-xs">{{ b.detail }}</span>
-            <span data-ok class="ml-auto shrink-0 text-sm font-semibold">ok</span>
-          </div>
+          <span class="flex items-center gap-2.5">
+            <canvas :ref="(el) => { if (el) bars[i] = el as HTMLCanvasElement }" width="40" height="8" aria-hidden="true" class="h-2.5 w-16 [image-rendering:pixelated]" />
+          </span>
         </div>
       </div>
     </div>
@@ -132,9 +137,11 @@ onBeforeUnmount(() => cleanups.forEach(f => f()))
 </template>
 
 <style scoped>
-.tag { color: var(--color-ink); }
-.tag.lit { color: var(--color-on-brand); }
-.route { animation: flow 1.2s linear infinite; }
-@keyframes flow { to { stroke-dashoffset: -18; } }
-@media (prefers-reduced-motion: reduce) { .route { animation: none; } }
+[role="img"] { --row: clamp(52px, 8.6vh, 76px); --near: 1; }
+.row { border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+.row b { font-size: 1rem; }
+.story .row { cursor: pointer; }
+.story .row b { transform-origin: left center; transform: scale(calc(1 + var(--near) * 0.45)); display: inline-block; }
+.story .row .detail { opacity: calc(0.35 + var(--near) * 0.65); transform: translateX(calc(var(--near) * 1.6rem)); }
+@media (max-width: 47.99rem), (max-aspect-ratio: 19/20) { [role="img"] { --row: 54px; } }
 </style>

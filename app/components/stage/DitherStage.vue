@@ -82,6 +82,9 @@ onMounted(() => {
     // Services hover nudges only apply while the services screen is in charge.
     const w = (stage.progress[2] ?? 0) * (1 - (stage.progress[3] ?? 0))
     tgt.rx += stage.svc.rot * w; tgt.ex += stage.svc.ex * w; tgt.seam += stage.svc.seam * w
+    // Infrastructure's run opens the stack while that screen is in charge.
+    const wi = (stage.progress[3] ?? 0) * (1 - (stage.progress[4] ?? 0))
+    tgt.rx += stage.inf.rot * wi; tgt.ex += stage.inf.ex * wi
   }
   const covered = () => stage.opaque.some((el) => { const r = el.getBoundingClientRect(); return r.top <= 1 && r.bottom >= innerHeight - 1 })
 

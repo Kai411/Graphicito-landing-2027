@@ -11,7 +11,7 @@ export const DESKTOP_POSES: StageState[] = [
   { ox: 0.58, oy: -0.02, sc: 0.95, rx: 0.42, ry: -0.26, seam: -0.15, ex: 0, co: 0 }, // hero
   { ox: 0, oy: 0, sc: 0.9, rx: 0, ry: -0.2, seam: 0.1, ex: 0.2, co: 0 }, // work (covered)
   { ox: 0.5, oy: 0.2, sc: 0.74, rx: 0.4, ry: -0.3, seam: -0.2, ex: 0.12, co: 0 }, // services (behind the glass sheets)
-  { ox: 0.74, oy: 0.1, sc: 0.66, rx: 0.5, ry: -0.32, seam: 0.02, ex: 1, co: 0 }, // infrastructure (right of the stage column)
+  { ox: 0.78, oy: 0.06, sc: 0.6, rx: 0.5, ry: -0.32, seam: 0.02, ex: 0.25, co: 0 }, // infrastructure (opens with the deploy run)
   { ox: 0.55, oy: 0, sc: 0.9, rx: 0.35, ry: -0.25, seam: 0.1, ex: 0.4, co: 0.5 }, // builduo (covered)
   { ox: 0.5, oy: 0, sc: 0.95, rx: 0.5, ry: -0.3, seam: -0.05, ex: 0, co: 1 }, // contact
 ]
@@ -28,6 +28,8 @@ export const stage = {
   opaque: [] as HTMLElement[],
   progress: [] as number[],
   svc: { rot: 0, ex: 0, seam: 0 },
+  /** Infrastructure's deploy run: how far the stack has opened and turned. */
+  inf: { rot: 0, ex: 0 },
   intro: { off: 2.6 },
   glass: [] as GlassEntry[],
   deck: { trigger: null as null | { start: number; end: number }, count: 0 },
