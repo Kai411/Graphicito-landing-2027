@@ -145,3 +145,74 @@ export class NumeralDither {
     this.tctx.putImageData(this.img, 0, 0)
   }
 }
+
+/**
+ * A block dither wipe for a small panel: at 0 nothing is inked, at 1 everything is. In between, 2x2
+ * blocks switch on in Bayer order behind a soft left-to-right front, so the fill arrives as dither.
+ */
+export function ditherWipe(target: HTMLCanvasElement, p: number, ink: number[]) {
+  const W = target.width, H = target.height, o = target.getContext('2d')!
+  const img = o.createImageData(W, H), px = new Uint32Array(img.data.buffer), I = rgba32(ink)
+  const q = p * 1.45
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const bx = x >> 1, by = y >> 1
+      if ((x / W) * 0.45 + B4[(by & 3) * 4 + (bx & 3)]! < q) px[y * W + x] = I
+    }
+  }
+  o.putImageData(img, 0, 0)
+}
+
+/** Text in coarse two-ink dither, ink on transparent, with a slow light band; sized to its canvas. */
+export function ditherText(target: HTMLCanvasElement, text: string, t: number, ink: number[], font: string, align: 'left' | 'right' = 'left') {
+  const W = target.width, H = target.height
+  const s = offscreen(W, H), o = s.o
+  o.fillStyle = '#fff'; o.fillRect(0, 0, W, H)
+  const g = o.createLinearGradient(0, 0, 0, H)
+  g.addColorStop(0, '#a0a0a0'); g.addColorStop(0.55, '#262626'); g.addColorStop(1, '#000')
+  o.fillStyle = g
+  o.font = `800 ${H * 1.06}px ${font}`
+  if ('fontStretch' in o) (o as unknown as { fontStretch: string }).fontStretch = 'expanded'
+  o.textAlign = align
+  o.fillText(text, align === 'left' ? 0 : W, H * 0.9)
+  const d = o.getImageData(0, 0, W, H).data
+  const tctx = target.getContext('2d')!
+  const img = tctx.createImageData(W, H), px = new Uint32Array(img.data.buffer), I = rgba32(ink)
+  const band = ((t * 0.16) % 1.6) - 0.3
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      let l = d[(y * W + x) * 4]! / 255
+      if (l < 0.98) { const u = (x / W) * 0.85 + (y / H) * 0.15 - band; l += Math.exp(-u * u * 40) * 0.42 }
+      if (l <= B4[(y & 3) * 4 + (x & 3)]!) px[y * W + x] = I
+    }
+  }
+  tctx.putImageData(img, 0, 0)
+}
+
+/** Read a hex colour token from :root (e.g. "--on-panel") as 0..1 RGB. */
+export function cssRGB(name: string): number[] {
+  let v = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+  if (!v.startsWith('#')) return [1, 1, 1]
+  if (v.length === 4) v = '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3]
+  return [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16) / 255)
+}
+
+/**
+ * A slow interference field in coarse dither: two drifting wave sets make thin contour lines that
+ * drift across the canvas, faded out toward the left so text there stays on a clean ground.
+ */
+export function ditherField(target: HTMLCanvasElement, t: number, ink: number[], alpha: number) {
+  const W = target.width, H = target.height, o = target.getContext('2d')!
+  const img = o.createImageData(W, H), px = new Uint32Array(img.data.buffer), I = rgba32(ink, alpha)
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const u = x / W, v = y / H
+      const w = Math.sin(u * 9 + t * 0.5 + Math.sin(v * 5 - t * 0.3) * 1.6) + Math.sin(v * 11 - t * 0.4 + u * 4)
+      const c = Math.abs((w * 1.4 + 8) % 1 - 0.5) * 2 // 0 on a contour line
+      const line = Math.max(0, 1 - c / 0.34)
+      const mask = Math.max(0, Math.min(1, (u - 0.46) / 0.36)) * (0.6 + 0.4 * v)
+      if (line * mask > B4[(y & 3) * 4 + (x & 3)]! + 0.06) px[y * W + x] = I
+    }
+  }
+  o.putImageData(img, 0, 0)
+}
