@@ -19,8 +19,8 @@ export function scrollToY(y: number, duration = 1.1) {
   if (lenis) { lenis.scrollTo(y, { duration, easing: easeInOutCubic }); return }
   const { $gsap } = useNuxtApp()
   if (prefersReducedMotion() || !$gsap) { window.scrollTo(0, y); return }
-  // Native snapping (touch devices) would fight a frame-by-frame tween, so let the browser glide.
-  if (document.documentElement.classList.contains('snap-native')) { window.scrollTo({ top: y, behavior: 'smooth' }); return }
+  // Touch devices scroll natively; let the browser glide there.
+  if (isTouchPrimary()) { window.scrollTo({ top: y, behavior: 'smooth' }); return }
   const proxy = { y: window.scrollY }
   $gsap.to(proxy, { y, duration, ease: 'power2.inOut', overwrite: true, onUpdate: () => window.scrollTo(0, proxy.y) })
 }

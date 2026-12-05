@@ -223,3 +223,35 @@ export function ditherField(target: HTMLCanvasElement, t: number, ink: number[],
   }
   o.putImageData(img, 0, 0)
 }
+
+export interface FlowRect { x: number; y: number; w: number; h: number }
+
+/**
+ * A slow, flowing dither field in brand ink on paper, one canvas pixel per dither cell. Soft blooms
+ * drift through it; `mask(u, v)` thins it where text sits, and each rect in `shadows` gets a dense
+ * dithered drop shadow (in canvas pixels) so panels lift off the field without any blur or glass.
+ */
+export function ditherFlow(
+  target: HTMLCanvasElement, t: number, shift: number, ink: number[], paper: number[],
+  mask: (u: number, v: number) => number, shadows: FlowRect[] = [],
+) {
+  const W = target.width, H = target.height, o = target.getContext('2d')!
+  const img = o.createImageData(W, H), px = new Uint32Array(img.data.buffer)
+  const I = rgba32(ink), P = rgba32(paper)
+  for (let y = 0; y < H; y++) {
+    const v = y / H
+    for (let x = 0; x < W; x++) {
+      const u = x / W, s = u * 1.6 + shift
+      const a = Math.sin(s * 3.1 + t * 0.32 + Math.sin(v * 2.4 - t * 0.21) * 1.5)
+      const b = Math.cos(v * 2.9 - t * 0.26 + s * 1.4)
+      const l = 0.5 + 0.5 * a * b // 0..1
+      let d = Math.max(0, (l - 0.34) / 0.66)
+      d = Math.pow(d, 1.8) * 0.5 * mask(u, v)
+      for (const r of shadows) {
+        if (x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) { d = Math.max(d, 0.62); break }
+      }
+      px[y * W + x] = d > B4[(y & 3) * 4 + (x & 3)]! ? I : P
+    }
+  }
+  o.putImageData(img, 0, 0)
+}

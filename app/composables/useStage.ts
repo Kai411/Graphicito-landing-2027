@@ -33,7 +33,7 @@ export const stage = {
   intro: { off: 2.6 },
   glass: [] as GlassEntry[],
   deck: { trigger: null as null | { start: number; end: number }, count: 0 },
-  /** Other pinned, stepped screens by section id; each step is a snap point. */
+  /** Other pinned, stepped screens by section id, for jumping to a step. */
   pins: {} as Record<string, PinInfo>,
 }
 
