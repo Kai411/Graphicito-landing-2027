@@ -44,7 +44,7 @@ onBeforeUnmount(() => stop())
       <!-- On phones the picture sits between the text and the log, so its strips light beside the stages. -->
       <div class="flex flex-col justify-between gap-10 max-md:contents md:col-span-2">
         <div>
-          <h2 id="n-infra" class="rv"><NightTitle :text="s.title" hue="handled." /></h2>
+          <h2 id="n-infra" class="rv">{{ s.title }}</h2>
           <div class="rv mt-7 grid grid-cols-2 gap-6 max-lg:grid-cols-1">
             <div v-for="c in s.columns" :key="c.title">
               <h3 class="text-xl text-(--cyan)">{{ c.title }}</h3>

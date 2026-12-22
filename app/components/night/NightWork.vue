@@ -85,7 +85,7 @@ function show(i: number) {
         </div>
       </div>
       <div class="wrap words">
-        <h2 id="n-work"><NightTitle :text="site.work.title" hue="runs at scale." /></h2>
+        <h2 id="n-work">{{ site.work.title }}</h2>
         <p class="t-lead">{{ site.work.lead }}</p>
         <ul>
           <li v-for="(p, i) in projects" :key="p.name">

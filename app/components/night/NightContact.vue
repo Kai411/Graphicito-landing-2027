@@ -6,7 +6,7 @@ const c = site.contact
 <template>
   <section id="contact" aria-labelledby="n-contact" class="ultra band glow-side pb-0!">
     <div class="wrap">
-      <h2 id="n-contact" class="rv t-close -ml-[0.03em] max-w-[9em]"><NightTitle :text="c.title" hue="you’re building." /></h2>
+      <h2 id="n-contact" class="rv t-close -ml-[0.03em] max-w-[9em]">{{ c.title }}</h2>
       <div class="rv mt-10 flex flex-col items-start gap-7">
         <p class="t-lead max-w-[40ch]">{{ c.lead }}</p>
         <NightButton :href="`mailto:${site.email}`">{{ c.cta.label }}</NightButton>

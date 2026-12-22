@@ -7,7 +7,7 @@ const b = site.builduo
   <section id="builduo" aria-labelledby="n-bd" class="band bg-linear-to-b from-paper to-paper-2 to-[140px]">
     <div class="wrap">
       <div class="cols rv">
-        <h2 id="n-bd" class="max-w-[12em]"><NightTitle :text="b.title" hue="over a tea break." /></h2>
+        <h2 id="n-bd" class="max-w-[12em]">{{ b.title }}</h2>
         <div class="flex flex-col items-start gap-6">
           <p class="t-lead text-ink-2">{{ b.lead }}</p>
           <NightButton :href="b.cta.href" variant="ghost" external>{{ b.cta.label }}</NightButton>
