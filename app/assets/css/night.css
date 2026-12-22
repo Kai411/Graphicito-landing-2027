@@ -78,26 +78,24 @@ html:has(.night) body::before { display: none; }
 @media (min-width: 48rem) { .night .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } .night .cols > :first-child { grid-column: span 2; } .night .cols > :nth-child(2) { margin-top: calc(0.157 * var(--h2) - 0.397 * 1.1rem); } }
 .night .band { padding-block: clamp(72px, 13vh, 120px); }
 
-/* Noctilucent glow on the ultramarine bands. A band has no hard edge: it rises out of the section
-   above and sinks into the one below (--above, --below), with the azure to aqua glow low on the
-   horizon. The fades and the glow stay in the padding, so text always sits on ultramarine. */
+/* The ultramarine bands have no hard edges: each rises out of the section above and sinks into the
+   one below (--above, --below). Only the closing band carries the azure to aqua glow, so it appears
+   once on the page; Services just fades out. Fades stay in the padding, so text sits on ultramarine. */
 :root .night .ultra { --above: var(--ground); --below: var(--ground); --rise: 150px;
   --fade: var(--above), color-mix(in srgb, var(--above) 82%, transparent) 22%, color-mix(in srgb, var(--above) 46%, transparent) 52%, color-mix(in srgb, var(--above) 14%, transparent) 80%, transparent;
   --sink: var(--below), color-mix(in srgb, var(--below) 55%, var(--dusk)) 24%, color-mix(in srgb, var(--dusk) 78%, transparent) 50%, color-mix(in srgb, var(--dusk) 28%, transparent) 76%, transparent;
   --glow: #86F6E4, #4FB6EE 30%, #2F62E2 60%, transparent;
   padding-top: calc(var(--rise) + 56px); }
-:root .night .ultra.glow-end { padding-bottom: 330px; background:
+:root .night .ultra.fade-end { padding-bottom: 300px; background:
   linear-gradient(to bottom, var(--fade)) top / 100% var(--rise) no-repeat,
-  linear-gradient(to top, var(--sink)) bottom / 100% 170px no-repeat,
-  radial-gradient(ellipse 78% 190px at 58% calc(100% - 150px), var(--glow)) var(--paper); }
+  linear-gradient(to top, var(--sink)) bottom / 100% 260px no-repeat var(--paper); }
 :root .night .ultra.glow-side { --below: var(--ground-2); background:
   linear-gradient(to bottom, var(--sink)) top / 100% var(--rise) no-repeat,
   radial-gradient(ellipse 46% 78% at 104% 44%, var(--glow)) var(--paper); }
 @media (max-width: 47.99rem) {
-  :root .night .ultra.glow-end { padding-bottom: 270px; background:
+  :root .night .ultra.fade-end { padding-bottom: 220px; background:
     linear-gradient(to bottom, var(--fade)) top / 100% var(--rise) no-repeat,
-    linear-gradient(to top, var(--sink)) bottom / 100% 140px no-repeat,
-    radial-gradient(ellipse 120% 160px at 60% calc(100% - 122px), var(--glow)) var(--paper); }
+    linear-gradient(to top, var(--sink)) bottom / 100% 200px no-repeat var(--paper); }
   :root .night .ultra.glow-side { padding-top: 330px; background:
     linear-gradient(to bottom, var(--sink)) top / 100% var(--rise) no-repeat,
     radial-gradient(ellipse 120% 180px at 60% 140px, var(--glow)) var(--paper); }
