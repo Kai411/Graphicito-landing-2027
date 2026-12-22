@@ -4,7 +4,7 @@ const c = site.contact
 </script>
 
 <template>
-  <section id="contact" aria-labelledby="n-contact" class="ultra band glow-side pb-0!">
+  <section id="contact" aria-labelledby="n-contact" class="ultra band sea pb-0!">
     <div class="wrap">
       <h2 id="n-contact" class="rv t-close -ml-[0.03em] max-w-[9em]">{{ c.title }}</h2>
       <div class="rv mt-10 flex flex-col items-start gap-7">
