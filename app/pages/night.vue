@@ -6,7 +6,7 @@ import font from '~/assets/fonts/host-grotesk-latin.woff2?url'
  * Night still: an alternative design of the home page, kept separate from the one at /. It shares
  * the copy in data/site.ts and the smooth scrolling; colours, type and sections are its own.
  */
-definePageMeta({ loader: false }) // no loading screen: there is no WebGL stage to wait for
+definePageMeta({ loader: false }) // it has its own opening, NightLoader
 const { start } = useNightTheme()
 useHead({
   meta: [
@@ -47,6 +47,7 @@ onBeforeUnmount(() => cleanups.forEach(f => f()))
 
 <template>
   <div ref="root" class="night">
+    <NightLoader />
     <NightHeader />
     <main>
       <NightHero />
@@ -56,6 +57,7 @@ onBeforeUnmount(() => cleanups.forEach(f => f()))
       <NightBuilduo />
       <NightContact />
     </main>
+    <NightFooter />
     <div class="grain" aria-hidden="true" :style="{ backgroundImage: `url(${asset('/images/night/grain.png')})` }" />
   </div>
 </template>
