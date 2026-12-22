@@ -30,7 +30,7 @@ onBeforeUnmount(() => stop())
 <template>
   <section id="infrastructure" aria-labelledby="n-infra" class="band">
     <div class="wrap grid grid-cols-3 items-stretch gap-6 max-md:grid-cols-1 max-md:gap-8">
-      <div class="relative aspect-[8/9] md:aspect-auto md:min-h-full overflow-hidden rounded-[4px] bg-[#070818] max-md:order-1 max-md:aspect-[16/10]">
+      <div class="stack relative aspect-[8/9] md:aspect-auto md:min-h-full overflow-hidden rounded-[4px] bg-[#070818] max-md:order-1 max-md:aspect-[16/10]">
         <img
           v-for="(p, i) in s.pipeline"
           :key="p.label"
