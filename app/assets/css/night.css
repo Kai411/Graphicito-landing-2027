@@ -19,6 +19,8 @@
   --hue: #7CF2E0;     /* the first figure, finished deploy stages and the current client */
   --hue-2: #A99CFF;   /* violet, for the last figure */
   --head: 72px;
+  /* Every gradient eases in and out (smoothstep in even steps), so none ends on a visible line. */
+  --eased: rgb(0 0 0 / 100%), rgb(0 0 0 / 97.2%), rgb(0 0 0 / 89.6%), rgb(0 0 0 / 78.4%), rgb(0 0 0 / 64.8%), rgb(0 0 0 / 50%), rgb(0 0 0 / 35.2%), rgb(0 0 0 / 21.6%), rgb(0 0 0 / 10.4%), rgb(0 0 0 / 2.8%), rgb(0 0 0 / 0%);
   --night-font: "Host Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: dark;
   position: relative;
@@ -80,26 +82,30 @@ html:has(.night) body::before { display: none; }
 
 /* The ultramarine bands have no hard edges: each rises out of the section above and sinks into the
    one below (--above, --below). Only the closing band carries the azure to aqua glow, so it appears
-   once on the page; Services just fades out. Fades stay in the padding, so text sits on ultramarine. */
-:root .night .ultra { --above: var(--ground); --below: var(--ground); --rise: 150px;
-  --fade: var(--above), color-mix(in srgb, var(--above) 82%, transparent) 22%, color-mix(in srgb, var(--above) 46%, transparent) 52%, color-mix(in srgb, var(--above) 14%, transparent) 80%, transparent;
-  --sink: var(--below), color-mix(in srgb, var(--below) 55%, var(--dusk)) 24%, color-mix(in srgb, var(--dusk) 78%, transparent) 50%, color-mix(in srgb, var(--dusk) 28%, transparent) 76%, transparent;
-  --glow: #86F6E4, #4FB6EE 30%, #2F62E2 60%, transparent;
+   once on the page; Services just fades out. All three stop lists are eased, --sink by way of --dusk. Fades stay in the padding, so text sits on ultramarine. */
+:root .night .ultra { --above: var(--ground); --below: var(--ground); --rise: 210px;
+  --fade: var(--above), color-mix(in srgb, var(--above) 97.2%, transparent), color-mix(in srgb, var(--above) 89.6%, transparent), color-mix(in srgb, var(--above) 78.4%, transparent), color-mix(in srgb, var(--above) 64.8%, transparent), color-mix(in srgb, var(--above) 50%, transparent), color-mix(in srgb, var(--above) 35.2%, transparent), color-mix(in srgb, var(--above) 21.6%, transparent), color-mix(in srgb, var(--above) 10.4%, transparent), color-mix(in srgb, var(--above) 2.8%, transparent), transparent;
+  --sink: var(--below), color-mix(in srgb, color-mix(in srgb, var(--below) 94.6%, var(--dusk)) 99.9%, transparent), color-mix(in srgb, color-mix(in srgb, var(--below) 81.2%, var(--dusk)) 98.9%, transparent), color-mix(in srgb, color-mix(in srgb, var(--below) 64.5%, var(--dusk)) 95.3%, transparent), color-mix(in srgb, color-mix(in srgb, var(--below) 47.9%, var(--dusk)) 87.6%, transparent), color-mix(in srgb, color-mix(in srgb, var(--below) 33.3%, var(--dusk)) 75%, transparent), color-mix(in srgb, color-mix(in srgb, var(--below) 21.4%, var(--dusk)) 58%, transparent), color-mix(in srgb, color-mix(in srgb, var(--below) 12.1%, var(--dusk)) 38.5%, transparent), color-mix(in srgb, color-mix(in srgb, var(--below) 5.5%, var(--dusk)) 19.7%, transparent), color-mix(in srgb, color-mix(in srgb, var(--below) 1.4%, var(--dusk)) 5.5%, transparent), transparent;
+  --glow: #79E7E6, #75E2E7, #6BD7E9, #5FC8EB, #54B8EB, #4AA6EB, #4294E9FD, #3B82E6EC, #3570E3CC, #3160DFA3, #2E52DA76, #2D45D44A, #2C39CE24, #2B2EC90A, #2A25C500;
   padding-top: calc(var(--rise) + 56px); }
-:root .night .ultra.fade-end { padding-bottom: 300px; background:
+:root .night .ultra.fade-end { padding-bottom: 330px; background:
   linear-gradient(to bottom, var(--fade)) top / 100% var(--rise) no-repeat,
-  linear-gradient(to top, var(--sink)) bottom / 100% 260px no-repeat var(--paper); }
+  linear-gradient(to top, var(--sink)) bottom / 100% 300px no-repeat var(--paper); }
 :root .night .ultra.glow-side { --below: var(--ground-2); background:
   linear-gradient(to bottom, var(--sink)) top / 100% var(--rise) no-repeat,
-  radial-gradient(ellipse 46% 78% at 104% 44%, var(--glow)) var(--paper); }
+  radial-gradient(ellipse 54% 90% at 104% 44%, var(--glow)) var(--paper); }
 @media (max-width: 47.99rem) {
-  :root .night .ultra.fade-end { padding-bottom: 220px; background:
+  :root .night .ultra { --rise: 150px; }
+  :root .night .ultra.fade-end { padding-bottom: 260px; background:
     linear-gradient(to bottom, var(--fade)) top / 100% var(--rise) no-repeat,
-    linear-gradient(to top, var(--sink)) bottom / 100% 200px no-repeat var(--paper); }
+    linear-gradient(to top, var(--sink)) bottom / 100% 240px no-repeat var(--paper); }
   :root .night .ultra.glow-side { padding-top: 330px; background:
     linear-gradient(to bottom, var(--sink)) top / 100% var(--rise) no-repeat,
-    radial-gradient(ellipse 120% 180px at 60% 140px, var(--glow)) var(--paper); }
+    radial-gradient(ellipse 135% 210px at 60% 140px, var(--glow)) var(--paper); }
 }
+
+/* Builduo rises onto the raised ground. */
+.night .lift { background: linear-gradient(to bottom, var(--ground), color-mix(in srgb, var(--ground-2) 2.8%, var(--ground)), color-mix(in srgb, var(--ground-2) 10.4%, var(--ground)), color-mix(in srgb, var(--ground-2) 21.6%, var(--ground)), color-mix(in srgb, var(--ground-2) 35.2%, var(--ground)), color-mix(in srgb, var(--ground-2) 50%, var(--ground)), color-mix(in srgb, var(--ground-2) 64.8%, var(--ground)), color-mix(in srgb, var(--ground-2) 78.4%, var(--ground)), color-mix(in srgb, var(--ground-2) 89.6%, var(--ground)), color-mix(in srgb, var(--ground-2) 97.2%, var(--ground)), var(--ground-2)) top / 100% 240px no-repeat var(--ground-2); }
 
 /* Service rows: the name is larger than its description, so its own margin levels their capitals (see .cols). */
 @media (min-width: 48rem) { .night .service > :nth-child(2) { margin-top: calc(0.197 * clamp(1.625rem, 2.9vw, 2.5rem) - 0.397 * 1.0625rem); } }
@@ -121,8 +127,8 @@ html:has(.night) body::before { display: none; }
 }
 .night .room .view { position: sticky; top: 0; height: 100svh; overflow: clip; }
 .night .room .view::before, .night .room .view::after { content: ""; position: absolute; inset-inline: 0; z-index: 1; pointer-events: none; }
-.night .room .view::before { top: 0; height: calc(var(--head) + 120px); background: linear-gradient(to bottom, var(--paper) var(--head), color-mix(in srgb, var(--paper) 50%, transparent) 66%, transparent); }
-.night .room .view::after { bottom: 0; height: 15%; background: linear-gradient(to top, var(--paper), color-mix(in srgb, var(--paper) 50%, transparent) 45%, transparent); }
+.night .room .view::before { top: 0; height: calc(var(--head) + 120px); background: var(--paper); mask: linear-gradient(#000, #000) top / 100% var(--head) no-repeat, linear-gradient(to bottom, var(--eased)) bottom / 100% calc(100% - var(--head)) no-repeat; }
+.night .room .view::after { bottom: 0; height: 15%; background: var(--paper); mask-image: linear-gradient(to top, var(--eased)); }
 .night .room .set { position: absolute; right: 0; top: 50%; width: var(--w); aspect-ratio: 1.6; transform: translateY(-50%); }
 .night .room .still { position: absolute; inset: 0; width: 100%; height: 100%; }
 .night .room .screen { position: absolute; left: 39.759%; top: 29.941%; width: 51.852%; height: 51.852%; overflow: hidden; border-radius: 3.25% / 5.2%; background: #000; }
@@ -156,7 +162,7 @@ html:has(.night) body::before { display: none; }
 @media (min-aspect-ratio: 5/4) and (max-height: 520px) { .night .room :is(.t-lead, ul) { display: none; } .night .room .view::before { height: var(--head); } }
 /* The daylight page meets the dark room, and Services leaves it, through a fade. */
 :root[data-night="light"] .night .room { margin-top: 110px; }
-:root[data-night="light"] .night .room::before { content: ""; position: absolute; z-index: 1; bottom: 100%; inset-inline: 0; height: 110px; pointer-events: none; background: linear-gradient(to top, #070818, color-mix(in srgb, #070818 45%, transparent) 45%, transparent); }
+:root[data-night="light"] .night .room::before { content: ""; position: absolute; z-index: 1; bottom: 100%; inset-inline: 0; height: 110px; pointer-events: none; background: #070818; mask-image: linear-gradient(to top, var(--eased)); }
 :root .night .room + .ultra { --above: #070818; }
 
 /* The hero picture. .set keeps the render's 16:10 shape and covers the view, like object-fit: cover,
