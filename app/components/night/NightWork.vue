@@ -1,43 +1,80 @@
 <script setup lang="ts">
 import { site } from '~/data/site'
 
-/** Portfolio wall: one large picture beside two small ones, then the same mirrored. */
+/**
+ * The work, shown on one screen in a dark room. The section is taller than the view and its room
+ * stays put (position: sticky) while you scroll through it, so there is no pinning script to fight
+ * with touch scrolling. Each client gets an equal share of the scroll: their site comes up on the
+ * screen and pans, and the room takes on their colour.
+ *
+ * The room is one rendered still per client, all from the same camera. The camera faces the screen
+ * squarely, so the live screenshot lies over it as a plain rectangle (.screen in night.css).
+ */
 const projects = site.work.projects
-const groups = [projects.slice(0, 3), projects.slice(3, 6)].map((items, g) => {
-  // the widest screenshots carry the large slots
-  const lead = g === 0 ? items.findIndex(p => p.name.includes('Honda')) : items.findIndex(p => p.name === 'Netflix')
-  const big = items[Math.max(0, lead)]!
-  return { big, small: items.filter(p => p !== big), flip: g === 1 }
-})
+const n = projects.length
+const still = (image: string) => asset(image.replace('/images/work/', '/images/night/room-'))
 const root = ref<HTMLElement | null>(null)
-let io: IntersectionObserver | undefined
+const active = ref(0)
+const pan = ref(0)
+let stop = () => {}
 onMounted(() => {
-  if (!isTouchPrimary()) return
-  // No hover on touch: a card takes on its colours while it crosses the middle of the view.
-  io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('lit', e.isIntersecting)), { rootMargin: '-35% 0px -35% 0px' })
-  root.value!.querySelectorAll('.shot').forEach(el => io!.observe(el))
+  const { $ScrollTrigger } = useNuxtApp()
+  const moves = !prefersReducedMotion()
+  const st = $ScrollTrigger.create({
+    trigger: root.value,
+    start: 'top top',
+    end: 'bottom bottom',
+    onUpdate: ({ progress }) => {
+      const at = Math.min(progress * n, n - 0.001)
+      active.value = Math.floor(at)
+      if (moves) pan.value = at % 1
+    },
+  })
+  stop = () => st.kill()
 })
-onBeforeUnmount(() => io?.disconnect())
+onBeforeUnmount(() => stop())
+
+function show(i: number) {
+  const el = root.value!
+  const top = el.getBoundingClientRect().top + scrollY
+  scrollToY(top + ((i + 0.12) / n) * (el.offsetHeight - innerHeight))
+}
 </script>
 
 <template>
-  <section id="work" ref="root" aria-labelledby="n-work" class="band">
-    <div class="wrap">
-      <div class="cols rv mb-11 max-md:mb-8">
-        <h2 id="n-work">{{ site.work.title }}</h2>
-        <p class="t-lead text-ink-2">{{ site.work.lead }}</p>
-      </div>
-      <div class="flex flex-col gap-10 max-md:gap-6">
-        <div
-          v-for="g in groups"
-          :key="g.big.name"
-          class="grid grid-cols-3 gap-6 max-md:grid-cols-1"
+  <section id="work" ref="root" aria-labelledby="n-work" class="room" :style="{ '--n': n }">
+    <div class="view">
+      <div class="set">
+        <img
+          v-for="(p, i) in projects"
+          :key="p.name"
+          :src="still(p.image!)"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          class="still"
+          :class="{ on: i === active }"
         >
-          <NightShot :project="g.big" big :class="['md:col-span-2', g.flip && 'md:order-2']" />
-          <div class="flex flex-col justify-between gap-6">
-            <NightShot v-for="p in g.small" :key="p.name" :project="p" />
+        <div class="screen">
+          <div v-for="(p, i) in projects" :key="p.name" class="page" :class="{ on: i === active }" :aria-hidden="i !== active">
+            <img
+              :src="asset(p.image!)"
+              :alt="`Screenshot of the ${p.name} project`"
+              loading="lazy"
+              decoding="async"
+              :style="{ '--pan': i === active ? pan : i < active ? 1 : 0 }"
+            >
           </div>
         </div>
+      </div>
+      <div class="wrap words">
+        <h2 id="n-work">{{ site.work.title }}</h2>
+        <p class="t-lead">{{ site.work.lead }}</p>
+        <ul>
+          <li v-for="(p, i) in projects" :key="p.name">
+            <button type="button" :aria-current="i === active ? 'true' : undefined" @click="show(i)">{{ p.name }}</button>
+          </li>
+        </ul>
       </div>
     </div>
   </section>

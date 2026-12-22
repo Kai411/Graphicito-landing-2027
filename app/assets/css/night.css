@@ -99,12 +99,52 @@ html:has(.night) body::before { display: none; }
 }
 :root[data-night="light"] .night .grain { opacity: 0.5; }
 
-/* Pictures wait in a night grade: the client's own colours, with ultramarine shadows and aqua
-   highlights. The untouched colours come up on hover, or as a card crosses the middle of the view on touch
-   screens (.lit). */
-.night .shot img + img { opacity: 0; transition: opacity 0.35s ease-out; }
-.night .shot.lit img + img { opacity: 1; }
-@media (hover: hover) { .night .shot:hover img + img { opacity: 1; } }
+/* The work room. Dark in both themes. --w is the width of the rendered set, always wide enough to
+   cover the view; the numbers beside it are where the screen sits in the render (scene.py prints
+   them as RECT). */
+.night .room {
+  --paper: #070818; --ink: #EAF4F6; --ink-2: #C3CAE2; --cyan: #8AD4FF;
+  --w: max(100vw, 160svh);
+  position: relative; height: calc(100svh + var(--n) * 70svh); background: var(--paper); color: var(--ink);
+}
+.night .room .view { position: sticky; top: 0; height: 100svh; overflow: clip; }
+.night .room .view::before, .night .room .view::after { content: ""; position: absolute; inset-inline: 0; z-index: 1; pointer-events: none; }
+.night .room .view::before { top: 0; height: calc(var(--head) + 120px); background: linear-gradient(to bottom, var(--paper) var(--head), color-mix(in srgb, var(--paper) 50%, transparent) 66%, transparent); }
+.night .room .view::after { bottom: 0; height: 15%; background: linear-gradient(to top, var(--paper), color-mix(in srgb, var(--paper) 50%, transparent) 45%, transparent); }
+.night .room .set { position: absolute; right: 0; top: 50%; width: var(--w); aspect-ratio: 1.6; transform: translateY(-50%); }
+.night .room .still { position: absolute; inset: 0; width: 100%; height: 100%; }
+.night .room .screen { position: absolute; left: 39.759%; top: 29.941%; width: 51.852%; height: 51.852%; overflow: hidden; border-radius: 3.25% / 5.2%; background: #000; }
+.night .room .page { position: absolute; inset: 0; container-type: size; }
+/* Pans down by what is left of the screenshot, or by one screenful if there is more. */
+.night .room .page img { display: block; width: 100%; height: auto; transform: translateY(calc(var(--pan) * -1 * clamp(0px, 100% - 100cqh, 100cqh))); }
+.night .room :is(.still, .page) { opacity: 0; transition: opacity 0.55s ease-out; }
+.night .room .on { opacity: 1; }
+.night .room .words { position: relative; z-index: 2; display: flex; height: 100%; flex-direction: column; justify-content: center; padding-top: var(--head); pointer-events: none; }
+.night .room .words > * { pointer-events: auto; max-width: min(24rem, calc(100vw - 0.602 * var(--w) - max(20px, (100vw - 1200px) / 2) - 24px)); }
+.night .room .t-lead { margin-top: 20px; color: var(--ink-2); }
+.night .room ul { margin-top: clamp(20px, 5vh, 44px); }
+.night .room button { min-height: 44px; font-size: 1.1875rem; font-weight: 500; letter-spacing: -0.02em; text-align: left; color: var(--ink-2); cursor: pointer; transform-origin: 0 50%; transition: transform 0.35s ease-out, color 0.35s ease-out; }
+.night .room button[aria-current] { color: #fff; transform: scale(1.42); }
+@media (hover: hover) { .night .room button:hover { color: #fff; } }
+/* Taller than wide: the set moves up and the words go under it. */
+@media (max-aspect-ratio: 5/4) {
+  .night .room { --w: max(146vw, min(170vw, 88svh)); }
+  .night .room .view::before { height: calc(var(--head) + 56px); }
+  .night .room .set { top: calc(var(--head) - 0.02 * var(--w)); right: auto; left: calc(50vw - 0.657 * var(--w)); transform: none; }
+  .night .room .view::after { top: calc(var(--head) + 0.46 * var(--w)); bottom: auto; height: calc(0.145 * var(--w)); }
+  .night .room .words { justify-content: flex-start; padding-top: calc(var(--head) + 0.56 * var(--w)); }
+  .night .room .words > * { max-width: 34rem; }
+  .night .room .t-lead { margin-top: 12px; }
+  .night .room ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; margin-top: 16px; }
+  .night .room button { font-size: 1.0625rem; }
+  .night .room button[aria-current] { transform: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+}
+/* Phones on their side: the title and the screen say enough. */
+@media (min-aspect-ratio: 5/4) and (max-height: 520px) { .night .room :is(.t-lead, ul) { display: none; } .night .room .view::before { height: var(--head); } }
+/* The daylight page meets the dark room, and Services leaves it, through a fade. */
+:root[data-night="light"] .night .room { margin-top: 110px; }
+:root[data-night="light"] .night .room::before { content: ""; position: absolute; z-index: 1; bottom: 100%; inset-inline: 0; height: 110px; pointer-events: none; background: linear-gradient(to top, #070818, color-mix(in srgb, #070818 45%, transparent) 45%, transparent); }
+:root .night .room + .ultra { --above: #070818; }
 
 /* The hero picture starts dark and its screens light the room. */
 .night .lights { animation: night-lights 1.6s 0.1s cubic-bezier(0.3, 0, 0.2, 1) backwards; }
@@ -116,5 +156,5 @@ html:has(.night) body::before { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .night .lights { animation: none; }
-  .night .shot img + img { transition: none; }
+  .night .room :is(.still, .page, button) { transition: none; }
 }
