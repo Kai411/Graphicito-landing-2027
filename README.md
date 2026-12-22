@@ -29,6 +29,15 @@ Netlify builds from `netlify.toml`: `npm run generate`, publishing `dist` on Nod
 
 `pages/index.vue` wires scroll progress (which drives the 3D poses), reveals, eased snapping and in-page links. The poses per section are in `composables/useStage.ts`.
 
+## Night still (`/night`)
+
+A separate design of the same page, kept beside the main one. It shares the copy in `data/site.ts` and nothing else visual:
+
+- `pages/night.vue` and `components/night/` hold the page and its sections. `assets/css/night.css` holds its palette, type and grain, all scoped to `.night`.
+- It is dark by default, with a light version on its own toggle (`useNightTheme.ts`, stored separately from the main theme).
+- Pictures are in `public/images/night/`: the hero in dark and light (`-m` files are phone crops), five stills of the infrastructure stack, and a one-tone copy of each screenshot in `work/`. A new project in `site.ts` needs a one-tone copy there under the same file name.
+- The page is `noindex` because its copy repeats the home page, and it skips the loading screen with `definePageMeta({ loader: false })`.
+
 ## Liquid glass
 
 The glass is real refraction, not `backdrop-filter`. Each `LiquidGlass` registers its element. `DitherStage` passes up to 8 glass rectangles to the shader (`utils/stageShader.ts`), each with its own zoom and tint (`<LiquidGlass :zoom :tint bare>`). Services and Infrastructure currently use flat colour instead, so no screen uses glass right now; the component stays for reuse. Inside a panel, the scene and its dither grid are sampled through a lens: the centre magnifies, the rim bends light outward, the view is lightened for legibility, and a specular rim is lit from the top-left. CSS adds only the edge highlight and the shadow. Without WebGL, or with reduced transparency, panels fall back to a solid tint.
