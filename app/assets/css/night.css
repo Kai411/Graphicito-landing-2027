@@ -137,6 +137,7 @@ html:has(.night) body::before { display: none; }
 .night .room .words > * { pointer-events: auto; max-width: min(24rem, calc(100vw - 0.602 * var(--w) - max(20px, (100vw - 1200px) / 2) - 24px)); }
 .night .room .t-lead { margin-top: 20px; color: var(--ink-2); }
 .night .room ul { margin-top: clamp(20px, 5vh, 44px); }
+.night .room .hue { color: var(--hue); transition: color 0.55s ease-out; }
 .night .room button { min-height: 44px; font-size: 1.1875rem; font-weight: 500; letter-spacing: -0.02em; text-align: left; color: #6F78A2; cursor: pointer; transform-origin: 0 50%; transition: transform 0.35s ease-out, color 0.35s ease-out; }
 .night .room button[aria-current] { color: var(--hue); transform: scale(1.42); }
 @media (hover: hover) { .night .room button:not([aria-current]):hover { color: #fff; } }
@@ -168,7 +169,7 @@ html:has(.night) body::before { display: none; }
 .night .hero-pic .light, :root[data-night="light"] .night .hero-pic .dark { display: none; }
 :root[data-night="light"] .night .hero-pic .light { display: block; }
 /* Under the header on narrow and portrait views: the right 56.5% of the picture, where the devices are. */
-@media (max-width: 47.99rem), (max-aspect-ratio: 19/20) { .night .hero-pic .set { --w: 177cqw; left: calc(100cqw - var(--w)); } }
+@media (max-width: 47.99rem), (max-aspect-ratio: 19/20) { .night .hero-pic .set { --w: 177cqw; left: calc(100cqw - var(--w)); top: calc((100cqh - var(--w) / 1.6) * 0.62); } }
 .night .device { position: absolute; }
 .night .device img { display: block; width: 100%; height: 100%; }
 /* Two lights wander behind the still devices at different speeds, so the glow swells, shifts and never quite repeats. */
@@ -202,5 +203,6 @@ html:has(.night) body::before { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .night :is(.lights, .drift, .drift.deep) { animation: none; }
   .night .drift { opacity: 0; }
+  .night .room .hue { transition: none; }
   .night .room :is(.still, .page, button) { transition: none; }
 }

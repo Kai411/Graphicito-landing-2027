@@ -3,32 +3,24 @@ import { site } from '~/data/site'
 
 /**
  * Client work on three screens in front of the glow. The picture is in layers so the glow can
- * move: the room, two wandering lights, then one cut-out per device. The devices stay still. Wide
+ * move: the room, two wandering lights, then one cut-out per device. The devices stand still on the floor. Wide
  * layouts set the text over the dark left side; phones put the picture above the text.
  */
 const h = site.hero
 const { isLight } = useNightTheme()
 // Where each cut-out sits in the 16:10 picture, in percent (site.py prints these), back to front.
 const devices = [
-  { name: 'netflix', box: [83.177, 21.833, 16.823, 52.75], alt: 'A tall screen showing the Netflix site' },
-  { name: 'maybank', box: [46.562, 30.583, 36.875, 42.667], alt: 'A tablet showing the Maybank site' },
-  { name: 'yes', box: [75.104, 34.167, 16.927, 45.083], alt: 'A phone showing the Yes app' },
+  { name: 'netflix', box: [83.177, 23.667, 16.823, 52.75], alt: 'A tall screen showing the Netflix site' },
+  { name: 'maybank', box: [46.562, 32.25, 36.823, 42.75], alt: 'A tablet showing the Maybank site' },
+  { name: 'yes', box: [75.104, 36.417, 16.927, 45.083], alt: 'A phone showing the Yes app' },
 ]
-const pic = ref<HTMLElement | null>(null)
-const { $gsap } = useNuxtApp()
-let tween: { kill: () => void, scrollTrigger?: { kill: () => void } } | undefined
-onMounted(() => {
-  if (prefersReducedMotion() || isStackedLayout()) return
-  tween = $gsap.to(pic.value, { yPercent: 9, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } })
-})
-onBeforeUnmount(() => { tween?.scrollTrigger?.kill(); tween?.kill() })
 const clients = h.clients
 </script>
 
 <template>
   <section id="hero" aria-labelledby="n-hero" class="relative overflow-clip">
     <div class="relative flex min-h-[min(100svh,1100px)] items-end overflow-clip pt-[calc(var(--head)+32px)] pb-[clamp(36px,6vh,64px)] stacked:min-h-0 stacked:flex-col stacked:items-stretch stacked:pt-(--head) stacked:pb-10">
-      <div ref="pic" class="hero-pic absolute inset-0 stacked:relative stacked:inset-auto stacked:aspect-square stacked:max-h-[52svh] stacked:w-full">
+      <div class="hero-pic absolute inset-0 stacked:relative stacked:inset-auto stacked:aspect-square stacked:max-h-[52svh] stacked:w-full">
         <div v-for="mode in ['dark', 'light']" :key="mode" class="set lights" :class="mode" :aria-hidden="(mode === 'light') !== isLight">
           <img :src="asset(`/images/night/hero-${mode}.webp`)" alt="" width="1440" height="900" :loading="mode === 'light' ? 'lazy' : undefined" :fetchpriority="mode === 'dark' ? 'high' : undefined" class="absolute inset-0 size-full">
           <div class="drift deep" />

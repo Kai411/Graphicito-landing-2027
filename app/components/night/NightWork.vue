@@ -14,6 +14,8 @@ const projects = site.work.projects
 const n = projects.length
 // Each client's glow, light enough to read as text on the dark room.
 const hues: Record<string, string> = { piid: '#A897FF', mcdonalds: '#FF8E5E', honda: '#FFBE45', maybank: '#7CC0FA', netflix: '#FF7A78', yes: '#FF86C6' }
+// The end of the title takes the current client's colour.
+const title = site.work.title.split(/(?=runs at scale)/)
 const hue = computed(() => hues[projects[active.value]!.image!.match(/([^/]+)\.\w+$/)![1]!])
 const still = (image: string) => asset(image.replace('/images/work/', '/images/night/room-'))
 const root = ref<HTMLElement | null>(null)
@@ -85,7 +87,7 @@ function show(i: number) {
         </div>
       </div>
       <div class="wrap words">
-        <h2 id="n-work">{{ site.work.title }}</h2>
+        <h2 id="n-work">{{ title[0] }}<span class="hue">{{ title[1] }}</span></h2>
         <p class="t-lead">{{ site.work.lead }}</p>
         <ul>
           <li v-for="(p, i) in projects" :key="p.name">
