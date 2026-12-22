@@ -107,7 +107,7 @@ html:has(.night) body::before { display: none; }
 
 /* The opening and the close share the name at the full width of the page and the same curved horizon. */
 .night .name-fit { container-type: inline-size; }
-.night .name { display: block; width: max-content; margin-left: -0.045em; font-size: 23.6cqw; font-weight: 500; line-height: 1; letter-spacing: -0.045em; text-decoration: none; }
+.night .name { display: block; width: max-content; margin-left: -0.03em; font-size: 23.6cqw; font-weight: 500; line-height: 1; letter-spacing: -0.045em; text-decoration: none; }
 
 /* The opening. .sky is the night with the lit line at its foot, clear below the line. It is drawn once
    and only moves: up a little for first light, then up and away. The backdrop is the ground below the
