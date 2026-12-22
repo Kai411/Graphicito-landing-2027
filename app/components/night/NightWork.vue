@@ -16,7 +16,9 @@ const still = (image: string) => asset(image.replace('/images/work/', '/images/n
 const root = ref<HTMLElement | null>(null)
 const active = ref(0)
 const pan = ref(0)
+let goal = -1
 let stop = () => {}
+const letGo = () => { goal = -1 } // the visitor scrolls away before the jump lands
 onMounted(() => {
   const { $ScrollTrigger } = useNuxtApp()
   const moves = !prefersReducedMotion()
@@ -26,15 +28,27 @@ onMounted(() => {
     end: 'bottom bottom',
     onUpdate: ({ progress }) => {
       const at = Math.min(progress * n, n - 0.001)
+      if (goal === Math.floor(at)) goal = -1
+      if (goal >= 0) return // on the way to a picked name: skip the clients in between
       active.value = Math.floor(at)
       if (moves) pan.value = at % 1
     },
   })
-  stop = () => st.kill()
+  addEventListener('wheel', letGo, { passive: true })
+  addEventListener('touchmove', letGo, { passive: true })
+  stop = () => {
+    st.kill()
+    removeEventListener('wheel', letGo)
+    removeEventListener('touchmove', letGo)
+  }
 })
 onBeforeUnmount(() => stop())
 
 function show(i: number) {
+  if (i === active.value) return
+  goal = i
+  active.value = i
+  pan.value = 0
   const el = root.value!
   const top = el.getBoundingClientRect().top + scrollY
   scrollToY(top + ((i + 0.12) / n) * (el.offsetHeight - innerHeight))
