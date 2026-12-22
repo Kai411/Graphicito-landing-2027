@@ -1,3 +1,6 @@
+/* Served from here, not Google Fonts, so text doesn't wait for two more hosts. Latin, all weights. */
+@font-face { font-family: "Host Grotesk"; font-weight: 300 800; font-display: swap; src: url("../fonts/host-grotesk-latin.woff2") format("woff2"); }
+
 /* Night still: a separate design served at /night. Everything here is scoped to `.night` (or to a
    document that contains it), so the main site at / is unaffected.
 
@@ -119,7 +122,7 @@ html:has(.night) body::before { display: none; }
 .night .room {
   --paper: #070818; --ink: #EAF4F6; --ink-2: #C3CAE2; --cyan: #8AD4FF;
   --w: max(100vw, 160svh);
-  position: relative; height: calc(100svh + var(--n) * 70svh); background: var(--paper); color: var(--ink);
+  position: relative; height: calc(100svh + var(--n) * 90svh); background: var(--paper); color: var(--ink);
 }
 .night .room .view { position: sticky; top: 0; height: 100svh; overflow: clip; }
 .night .room .view::before, .night .room .view::after { content: ""; position: absolute; inset-inline: 0; z-index: 1; pointer-events: none; }
@@ -130,9 +133,13 @@ html:has(.night) body::before { display: none; }
 .night .room .screen { position: absolute; left: 39.759%; top: 29.941%; width: 51.852%; height: 51.852%; overflow: hidden; border-radius: 3.25% / 5.2%; background: #000; }
 .night .room .page { position: absolute; inset: 0; container-type: size; }
 /* Pans down by what is left of the screenshot, or by one screenful if there is more. */
-.night .room .page img { display: block; width: 100%; height: auto; transform: translateY(calc(var(--pan) * -1 * clamp(0px, 100% - 100cqh, 100cqh))); }
+.night .room .page img { display: block; width: 100%; height: auto; transform: translateY(calc(var(--pan, 0) * -1 * clamp(0px, 100% - 100cqh, 100cqh))); }
 .night .room :is(.still, .page) { opacity: 0; transition: opacity 0.55s ease-out; }
 .night .room .on { opacity: 1; }
+/* The client on screen and its neighbours keep their own GPU layers, so panning and fading only move
+   finished pictures. Without this the browser redraws the whole screenshot on every scroll step. */
+.night .room :is(.still, .page).near { will-change: opacity; }
+.night .room .page.near img { will-change: transform; }
 .night .room .words { position: relative; z-index: 2; display: flex; height: 100%; flex-direction: column; justify-content: center; padding-top: var(--head); pointer-events: none; }
 .night .room .words > * { pointer-events: auto; max-width: min(24rem, calc(100vw - 0.602 * var(--w) - max(20px, (100vw - 1200px) / 2) - 24px)); }
 .night .room .t-lead { margin-top: 20px; color: var(--ink-2); }

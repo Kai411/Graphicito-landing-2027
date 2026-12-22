@@ -30,11 +30,6 @@ export default defineNuxtConfig({
         { name: 'theme-color', content: '#EBEAE7', media: '(prefers-color-scheme: light)' },
         { name: 'theme-color', content: '#110D0E', media: '(prefers-color-scheme: dark)' },
       ],
-      link: [
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;500&display=swap' },
-      ],
       script: [{ innerHTML: themeBoot, tagPosition: 'head' }],
     },
   },
