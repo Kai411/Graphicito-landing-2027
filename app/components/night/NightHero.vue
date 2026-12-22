@@ -26,9 +26,10 @@ const clients = h.clients
         <!-- Its own box: Chrome reads container heights as 0 on a flex item that grows. -->
         <div class="hero-pic absolute inset-0">
           <div v-for="mode in ['dark', 'light']" :key="mode" class="set lights" :class="mode" :aria-hidden="(mode === 'light') !== isLight">
+            <!-- decoding="sync": the picture arrives in the same frame as the text, not one or two later. -->
             <picture v-for="layer in ['under', 'render']" :key="layer" :class="layer">
               <source media="(max-width: 47.99rem), (max-aspect-ratio: 19/20)" :srcset="asset(`/images/night/hero-${mode}-tall.webp`)">
-              <img :src="asset(`/images/night/hero-${mode}.webp`)" alt="" :loading="mode === 'light' ? 'lazy' : undefined" :fetchpriority="mode === 'dark' ? 'high' : undefined" class="backdrop">
+              <img :src="asset(`/images/night/hero-${mode}.webp`)" alt="" :loading="mode === 'light' ? 'lazy' : undefined" :fetchpriority="mode === 'dark' ? 'high' : undefined" decoding="sync" class="backdrop">
             </picture>
             <div class="drift deep" />
             <div class="drift" />
