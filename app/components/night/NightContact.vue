@@ -4,8 +4,7 @@ const c = site.contact
 </script>
 
 <template>
-  <section id="contact" aria-labelledby="n-contact" class="ultra sky band overflow-clip pb-0!">
-    <img :src="asset('/images/night/sky.webp')" alt="" loading="lazy" decoding="async" width="1800" height="900" class="sky-pic">
+  <section id="contact" aria-labelledby="n-contact" class="ultra band glow-side pb-0!">
     <div class="wrap">
       <h2 id="n-contact" class="rv t-close max-w-[9em]">{{ c.title }}</h2>
       <div class="rv mt-10 flex flex-wrap items-center gap-x-10 gap-y-6">

@@ -4,7 +4,7 @@ const s = site.services
 </script>
 
 <template>
-  <section id="services" aria-labelledby="n-svc" class="ultra band">
+  <section id="services" aria-labelledby="n-svc" class="ultra band glow-end">
     <div class="wrap">
       <div class="rv mb-11 flex flex-wrap items-end justify-between gap-x-12 gap-y-4 max-md:mb-8">
         <h2 id="n-svc" class="max-w-[13em] flex-[1_1_300px]">{{ s.title }}</h2>
