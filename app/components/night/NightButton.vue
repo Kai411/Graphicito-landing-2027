@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Night still link-button: solid aquamarine for the one main action, outline for the rest. */
+/** Night still link-button: solid aqua for the one main action, outline for the rest. */
 withDefaults(defineProps<{ href: string; variant?: 'primary' | 'ghost'; external?: boolean }>(), { variant: 'primary', external: false })
 </script>
 

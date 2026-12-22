@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Project } from '~/data/site'
 
-/** A project screenshot printed in one tone, with the full-colour original on top for hover. */
+/** A project screenshot printed in tone, with the full-colour original on top for hover. */
 const props = defineProps<{ project: Project; big?: boolean }>()
 const src = asset(props.project.image!)
 const toned = asset(props.project.image!.replace('/images/work/', '/images/night/work/'))

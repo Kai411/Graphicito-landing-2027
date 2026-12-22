@@ -14,8 +14,8 @@ const leave = (e: PointerEvent) => { if (e.pointerType !== 'touch') pick(n - 1) 
 
 <template>
   <section id="infrastructure" aria-labelledby="n-infra" class="band">
-    <div class="wrap grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-stretch gap-[clamp(32px,5vw,80px)] max-md:grid-cols-1">
-      <div class="rv relative aspect-[8/9] overflow-hidden rounded-[4px] bg-[#080D0E] max-md:aspect-square">
+    <div class="wrap grid grid-cols-3 items-stretch gap-6 max-md:grid-cols-1 max-md:gap-8">
+      <div class="rv relative aspect-[8/9] md:aspect-auto md:min-h-full overflow-hidden rounded-[4px] bg-[#070818] max-md:aspect-square">
         <img
           v-for="(p, i) in s.pipeline"
           :key="p.label"
@@ -26,7 +26,7 @@ const leave = (e: PointerEvent) => { if (e.pointerType !== 'touch') pick(n - 1) 
           :class="i <= active ? 'opacity-100' : 'opacity-0'"
         >
       </div>
-      <div class="flex flex-col justify-between gap-10">
+      <div class="flex flex-col justify-between gap-10 md:col-span-2">
         <div>
           <h2 id="n-infra" class="rv">{{ s.title }}</h2>
           <div class="rv mt-7 grid grid-cols-2 gap-6 max-lg:grid-cols-1">
@@ -43,7 +43,7 @@ const leave = (e: PointerEvent) => { if (e.pointerType !== 'touch') pick(n - 1) 
             :key="p.label"
             type="button"
             :aria-pressed="active === i"
-            class="grid min-h-14 w-full cursor-pointer grid-cols-[minmax(0,7rem)_minmax(0,1fr)] items-center gap-4 border-t border-fog text-left focus-visible:outline-offset-[-3px]"
+            class="grid min-h-14 w-full cursor-pointer grid-cols-2 items-center gap-6 max-md:grid-cols-[minmax(0,7rem)_minmax(0,1fr)] border-t border-fog text-left focus-visible:outline-offset-[-3px]"
             @pointerenter="pick(i)"
             @focus="pick(i)"
             @click="pick(i)"

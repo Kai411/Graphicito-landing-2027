@@ -35,7 +35,8 @@ A separate design of the same page, kept beside the main one. It shares the copy
 
 - `pages/night.vue` and `components/night/` hold the page and its sections. `assets/css/night.css` holds its palette, type and grain, all scoped to `.night`.
 - It is dark by default, with a light version on its own toggle (`useNightTheme.ts`, stored separately from the main theme).
-- Pictures are in `public/images/night/`: the hero in dark and light (`-m` files are phone crops), five stills of the infrastructure stack, and a one-tone copy of each screenshot in `work/`. A new project in `site.ts` needs a one-tone copy there under the same file name.
+- Pictures are in `public/images/night/`: the hero in dark and light (`-m` files are phone crops), five stills of the infrastructure stack, and a graded copy of each screenshot in `work/` (the client's own colours, with ultramarine shadows and aqua highlights). A new project in `site.ts` needs a graded copy there under the same file name.
+- Ultramarine is the contrast colour. Add the `ultra` class to a section to make it a blue band; it re-points the colour tokens for everything inside.
 - The page is `noindex` because its copy repeats the home page, and it skips the loading screen with `definePageMeta({ loader: false })`.
 
 ## Liquid glass

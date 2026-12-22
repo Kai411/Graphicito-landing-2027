@@ -23,18 +23,17 @@ onBeforeUnmount(() => io?.disconnect())
 <template>
   <section id="work" ref="root" aria-labelledby="n-work" class="band">
     <div class="wrap">
-      <div class="rv mb-11 flex flex-wrap items-end justify-between gap-x-12 gap-y-4 max-md:mb-8">
-        <h2 id="n-work" class="flex-[1_1_300px]">{{ site.work.title }}</h2>
-        <p class="t-lead flex-[0_1_36ch] text-ink-2">{{ site.work.lead }}</p>
+      <div class="cols rv mb-11 max-md:mb-8">
+        <h2 id="n-work">{{ site.work.title }}</h2>
+        <p class="t-lead text-ink-2">{{ site.work.lead }}</p>
       </div>
       <div class="flex flex-col gap-10 max-md:gap-6">
         <div
           v-for="g in groups"
           :key="g.big.name"
-          class="grid gap-6 max-md:grid-cols-1"
-          :class="g.flip ? 'grid-cols-[minmax(0,1fr)_minmax(0,2fr)]' : 'grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'"
+          class="grid grid-cols-3 gap-6 max-md:grid-cols-1"
         >
-          <NightShot :project="g.big" big :class="g.flip ? 'md:order-2' : ''" />
+          <NightShot :project="g.big" big :class="['md:col-span-2', g.flip && 'md:order-2']" />
           <div class="flex flex-col justify-between gap-6">
             <NightShot v-for="p in g.small" :key="p.name" :project="p" />
           </div>
