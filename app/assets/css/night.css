@@ -1,0 +1,73 @@
+/* Night still: a separate design served at /night. Everything here is scoped to `.night` (or to a
+   document that contains it), so the main site at / is unaffected.
+
+   It re-points the shared token names (--paper, --ink, --brand, ...) inside `.night`, so the usual
+   Tailwind utilities (bg-paper, text-ink-2, border-fog) pick up this palette. Dark is the default;
+   data-night="light" on <html> switches to the daylight version. */
+.night {
+  --paper: #080D0E;   /* room */
+  --paper-2: #111A1C; /* shadow: raised bands */
+  --ink: #E9F0EE;     /* screen white */
+  --ink-2: #9AAAA9;
+  --brand: #86E0CF;   /* aquamarine: actions only */
+  --on-brand: #07201C;
+  --fog: #26363A;     /* hairlines */
+  --cyan: #74C6DA;    /* links and focus */
+  --head: 72px;
+  --night-font: "Host Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--night-font);
+}
+:root[data-night="light"] .night {
+  --paper: #EEF1F0;
+  --paper-2: #FFFFFF;
+  --ink: #0B1516;
+  --ink-2: #4C5D5D;
+  --brand: #0B6A60;
+  --on-brand: #FFFFFF;
+  --fog: #CBD5D3;
+  --cyan: #1A6580;
+  color-scheme: light;
+}
+html:has(.night), html:has(.night) body { background: #080D0E; }
+html[data-night="light"]:has(.night), html[data-night="light"]:has(.night) body { background: #EEF1F0; }
+html:has(.night) body::before { display: none; }
+
+/* Type. Sizes are held back by height as well as width, so a 13" laptop gets smaller, calmer type. */
+.night :is(h1, h2, h3) { font-family: var(--night-font); font-weight: 500; font-stretch: normal; letter-spacing: -0.035em; }
+.night h1 { font-size: clamp(2.6rem, min(4.5vw, 8.4vh), 4.375rem); line-height: 1; }
+.night h2 { font-size: clamp(2.1rem, min(4vw, 7.4vh), 3.75rem); line-height: 1.02; }
+.night h3 { letter-spacing: -0.03em; line-height: 1.1; }
+.night .t-close { font-size: clamp(2.9rem, min(8vw, 14vh), 7rem); }
+.night .t-lead { font-size: clamp(1.0625rem, min(0.5rem + 0.67vw, 2.3vh), 1.1875rem); line-height: 1.5; }
+.night :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+.night .band { padding-block: clamp(72px, 13vh, 120px); }
+
+/* Film grain: one still tile over the whole view. It never animates, so scrolling stays cheap. */
+.night .grain {
+  position: fixed; inset: 0; z-index: 40; pointer-events: none;
+  background-size: 192px 192px;
+}
+:root[data-night="light"] .night .grain { opacity: 0.5; }
+
+/* Pictures wait in one aquamarine tone; the real colours come up on hover, or as a card
+   crosses the middle of the view on touch screens (.lit). */
+.night .shot img + img { opacity: 0; transition: opacity 0.35s ease-out; }
+.night .shot.lit img + img { opacity: 1; }
+@media (hover: hover) { .night .shot:hover img + img { opacity: 1; } }
+
+/* The hero picture starts dark and its screens light the room. */
+.night .lights { animation: night-lights 1.6s 0.1s cubic-bezier(0.3, 0, 0.2, 1) backwards; }
+@keyframes night-lights { from { opacity: 0.12; } }
+
+.night .copy output { font-family: var(--night-font); font-weight: 500; font-stretch: normal; }
+.night .copy button { min-height: 44px; border-radius: 4px; background: transparent; }
+.night .copy button:hover { background: var(--ink); color: var(--paper); }
+
+@media (prefers-reduced-motion: reduce) {
+  .night .lights { animation: none; }
+  .night .shot img + img { transition: none; }
+}
