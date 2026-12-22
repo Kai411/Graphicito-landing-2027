@@ -9,7 +9,7 @@ const pictures = ['web', 'mobile', 'design', 'shop']
   <section id="services" aria-labelledby="n-svc" class="ultra band glow-end">
     <div class="wrap">
       <div class="cols rv mb-11 max-md:mb-8">
-        <h2 id="n-svc" class="max-w-[13em]">{{ s.title }}</h2>
+        <h2 id="n-svc" class="max-w-[13em]"><NightTitle :text="s.title" hue="the systems behind them." /></h2>
         <p class="t-lead text-ink-2">{{ s.lead }}</p>
       </div>
       <ul>

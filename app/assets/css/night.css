@@ -16,6 +16,8 @@
   --on-brand: #071A33;
   --fog: #272B58;     /* hairlines */
   --cyan: #8AD4FF;    /* links and focus */
+  --hue: #7CF2E0;     /* the coloured phrase in each heading */
+  --hue-2: #A99CFF;   /* violet, for the last figure */
   --head: 72px;
   --night-font: "Host Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: dark;
@@ -34,6 +36,8 @@
   --on-brand: #FFFFFF;
   --fog: #CDD2EA;
   --cyan: #2A1FC2;
+  --hue: #2A1FC2;
+  --hue-2: #7A35D8;
   color-scheme: light;
 }
 /* Ultramarine, the contrast to aqua: full-width bands, the same in dark and light. */
@@ -46,6 +50,7 @@
   --on-brand: #071A33;
   --fog: #5F56DE;
   --cyan: #A9F7EA;
+  --hue: #7CF2E0;
   background: var(--paper);
   color: var(--ink);
 }
@@ -56,15 +61,22 @@ html:has(.night) body::before { display: none; }
 /* Type. Sizes are held back by height as well as width, so a 13" laptop gets smaller, calmer type. */
 .night :is(h1, h2, h3) { font-family: var(--night-font); font-weight: 500; font-stretch: normal; letter-spacing: -0.035em; }
 .night h1 { font-size: clamp(2.6rem, min(4.5vw, 8.4vh), 4.375rem); line-height: 1; }
-.night h2 { font-size: clamp(2.1rem, min(4vw, 7.4vh), 3.75rem); line-height: 1.02; }
+.night { --h2: clamp(2.1rem, min(4vw, 7.4vh), 3.75rem); }
+.night h2 { font-size: var(--h2); line-height: 1.02; }
 .night h3 { letter-spacing: -0.03em; line-height: 1.1; }
 .night .t-close { font-size: clamp(2.9rem, min(8vw, 14vh), 7rem); }
 .night .t-lead { font-size: clamp(1.0625rem, min(0.5rem + 0.67vw, 2.3vh), 1.1875rem); line-height: 1.5; }
+.night .hue { color: var(--hue); }
+.night .figures > div:nth-child(1) dd { color: var(--hue); }
+.night .figures > div:nth-child(2) dd { color: var(--cyan); }
+.night .figures > div:nth-child(3) dd { color: var(--hue-2); }
 .night :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 /* One set of column lines for the whole page: thirds. Titles take the first two, and every lead,
-   description, log detail and last figure starts on the third. First lines share a baseline. */
-.night .cols { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 24px; row-gap: 16px; align-items: first baseline; }
-@media (min-width: 48rem) { .night .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } .night .cols > :first-child { grid-column: span 2; } }
+   description, log detail and last figure starts on the third. Tops line up by the height of the
+   capitals, not by the text boxes: the margin is the difference between the two half-leadings
+   (Host Grotesk capitals start 0.157em down at line height 1.02 and 0.397em down at 1.5). */
+.night .cols { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 24px; row-gap: 16px; align-items: start; }
+@media (min-width: 48rem) { .night .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } .night .cols > :first-child { grid-column: span 2; } .night .cols > :nth-child(2) { margin-top: calc(0.157 * var(--h2) - 0.397 * 1.1rem); } }
 .night .band { padding-block: clamp(72px, 13vh, 120px); }
 
 /* Noctilucent glow on the ultramarine bands. A band has no hard edge: it rises out of the section
@@ -95,14 +107,35 @@ html:has(.night) body::before { display: none; }
 /* Services: name, picture, description on the three page columns. The glow behind each object is the
    band's own gradient and fades out inside the row, so no row has an edge of its own. */
 .night .service { display: grid; row-gap: 8px; padding-block: 28px 20px; }
-.night .service .lit { position: relative; margin-top: 12px; }
-.night .service .lit::before { content: ""; position: absolute; inset: -6% -14%; background: radial-gradient(closest-side, #58C4EE, #3A7CE6 38%, color-mix(in srgb, #2F5FE2 40%, transparent) 70%, transparent); }
+.night .lit { position: relative; }
+.night .service .lit { margin-top: 12px; }
+.night .lit::before { content: ""; position: absolute; inset: -6% -14%; background: radial-gradient(closest-side, #58C4EE, #3A7CE6 38%, color-mix(in srgb, #2F5FE2 40%, transparent) 70%, transparent); }
 .night .service img { position: relative; display: block; width: 100%; max-width: 26rem; height: auto; margin-inline: auto; }
 @media (min-width: 48rem) {
-  .night .service { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; align-items: center; padding-block: 20px; }
+  .night .service { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; padding-block: 20px; }
+  /* Beside the middle of the picture, capitals level (see .cols). 33.3% is half the picture's height. */
+  .night .service h3 { margin-top: calc(33.3% - 24px - 0.197em); }
   .night .service .lit { grid-area: 1 / 2; margin: 0; }
-  .night .service p { grid-area: 1 / 3; }
+  .night .service p { grid-area: 1 / 3; margin-top: calc(33.3% - 24px - 0.397em); }
 }
+
+/* Builduo: the same glow, wider, behind the tables and the tea. The steam rises from the cup. */
+.night .tea::before { inset: -14% -4%; background: radial-gradient(closest-side, #3E78EC, #2F43D8 42%, color-mix(in srgb, #2A1FC2 48%, transparent) 70%, transparent); }
+:root[data-night="light"] .night .tea::before { background: radial-gradient(closest-side, #A9DCF8, #BCC8FB 46%, color-mix(in srgb, #D5DAFD 55%, transparent) 72%, transparent); }
+.night .tea img { position: relative; display: block; width: 100%; height: auto; }
+.night .steam { position: absolute; left: 67%; top: 34%; width: 3.2%; height: 20%; border-radius: 50%; background: linear-gradient(to top, transparent, #EAF4F6 45%, transparent); filter: blur(7px); opacity: 0; animation: night-steam 5s linear infinite; }
+.night .steam + .steam { left: 72.5%; top: 31%; animation-delay: -2.5s; }
+@keyframes night-steam { from { opacity: 0; transform: translateY(22%) skewX(8deg); } 40% { opacity: 0.6; } to { opacity: 0; transform: translateY(-55%) skewX(-12deg); } }
+
+/* Contact: two messages hover over the glow, in the third column beside the title. */
+.night .message { position: relative; display: block; width: 100%; height: auto; animation: night-hover 6s ease-in-out infinite alternate; }
+@media (min-width: 48rem) {
+  .night .closing { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; }
+  .night .closing > :first-child { grid-column: span 2; }
+  .night .closing > :last-child { grid-area: 2 / 1 / auto / span 2; }
+  .night .message { grid-area: 1 / 3 / span 2 / auto; align-self: center; width: 112%; max-width: none; margin-left: -6%; }
+}
+@media (max-width: 47.99rem) { .night .closing { position: relative; } .night .message { position: absolute; bottom: calc(100% + 12px); left: 50%; width: min(78%, 22rem); margin-left: max(-39%, -11rem); } }
 
 /* Film grain: one still tile over the whole view. It never animates, so scrolling stays cheap. */
 .night .grain {
@@ -133,11 +166,12 @@ html:has(.night) body::before { display: none; }
 .night .room .on { opacity: 1; }
 .night .room .words { position: relative; z-index: 2; display: flex; height: 100%; flex-direction: column; justify-content: center; padding-top: var(--head); pointer-events: none; }
 .night .room .words > * { pointer-events: auto; max-width: min(24rem, calc(100vw - 0.602 * var(--w) - max(20px, (100vw - 1200px) / 2) - 24px)); }
+.night .room .hue { transition: color 0.55s ease-out; }
 .night .room .t-lead { margin-top: 20px; color: var(--ink-2); }
 .night .room ul { margin-top: clamp(20px, 5vh, 44px); }
-.night .room button { min-height: 44px; font-size: 1.1875rem; font-weight: 500; letter-spacing: -0.02em; text-align: left; color: var(--ink-2); cursor: pointer; transform-origin: 0 50%; transition: transform 0.35s ease-out, color 0.35s ease-out; }
-.night .room button[aria-current] { color: #fff; transform: scale(1.42); }
-@media (hover: hover) { .night .room button:hover { color: #fff; } }
+.night .room button { min-height: 44px; font-size: 1.1875rem; font-weight: 500; letter-spacing: -0.02em; text-align: left; color: #6F78A2; cursor: pointer; transform-origin: 0 50%; transition: transform 0.35s ease-out, color 0.35s ease-out; }
+.night .room button[aria-current] { color: var(--hue); transform: scale(1.42); }
+@media (hover: hover) { .night .room button:not([aria-current]):hover { color: #fff; } }
 /* Taller than wide: the set moves up and the words go under it. */
 @media (max-aspect-ratio: 5/4) {
   .night .room { --w: max(146vw, min(170vw, 88svh)); }
@@ -158,15 +192,47 @@ html:has(.night) body::before { display: none; }
 :root[data-night="light"] .night .room::before { content: ""; position: absolute; z-index: 1; bottom: 100%; inset-inline: 0; height: 110px; pointer-events: none; background: linear-gradient(to top, #070818, color-mix(in srgb, #070818 45%, transparent) 45%, transparent); }
 :root .night .room + .ultra { --above: #070818; }
 
-/* The hero picture starts dark and its screens light the room. */
+/* The hero picture. .set keeps the render's 16:10 shape and covers the view, like object-fit: cover,
+   so the device cut-outs stay in place on the room. */
+.night .hero-pic { container-type: size; overflow: clip; }
+.night .hero-pic .set { --w: max(100cqw, 160cqh); position: absolute; left: calc((100cqw - var(--w)) * 0.72); top: calc((100cqh - var(--w) / 1.6) / 2); width: var(--w); aspect-ratio: 1.6; }
+/* Only the current theme's picture is displayed, so the other one is never fetched. */
+.night .hero-pic .light, :root[data-night="light"] .night .hero-pic .dark { display: none; }
+:root[data-night="light"] .night .hero-pic .light { display: block; }
+/* Under the header on narrow and portrait views: the right 56.5% of the picture, where the devices are. */
+@media (max-width: 47.99rem), (max-aspect-ratio: 19/20) { .night .hero-pic .set { --w: 177cqw; left: calc(100cqw - var(--w)); } }
+.night .device { position: absolute; transform: translate3d(calc(var(--px) * var(--d) * -1.6cqw), calc(var(--py) * var(--d) * -1.2cqw), 0); }
+.night .device img { display: block; width: 100%; height: 100%; animation: night-hover 7s ease-in-out infinite alternate; }
+.night .device:nth-child(4) img { animation-duration: 5.6s; animation-delay: -2s; }
+.night .device:nth-child(5) img { animation-duration: 4.4s; animation-delay: -3s; }
+@keyframes night-hover { from { transform: translateY(-1.6%); } to { transform: translateY(1.8%); } }
+/* A second light that wanders behind the devices, so the glow swells and shifts. */
+.night .drift { position: absolute; left: 34%; top: -6%; width: 66%; height: 72%; background: radial-gradient(closest-side, #A6FFF0, #55C8F2 34%, color-mix(in srgb, #3B7BF0 45%, transparent) 64%, transparent); animation: night-drift 8s ease-in-out infinite alternate; }
+.night .light .drift { background: radial-gradient(closest-side, #7FF0E0, #9BD2FB 40%, color-mix(in srgb, #B9BEFF 50%, transparent) 68%, transparent); }
+@keyframes night-drift {
+  from { opacity: 0.1; transform: translate(-16%, 5%) scale(0.8); }
+  50% { opacity: 0.75; }
+  to { opacity: 0.35; transform: translate(15%, -5%) scale(1.12); }
+}
+/* It starts dark and its screens light the room. */
 .night .lights { animation: night-lights 1.6s 0.1s cubic-bezier(0.3, 0, 0.2, 1) backwards; }
 @keyframes night-lights { from { opacity: 0.12; } }
+
+/* Deployment log: a stage's top line fills while it runs, and its words change colour with its state. */
+.night .stage { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: center; min-height: 56px; border-top: 1px solid var(--fog); color: var(--ink-2); }
+.night .stage::before { content: ""; position: absolute; inset: -1px 0 auto; height: 1px; background: var(--hue); transform: scaleX(var(--done)); transform-origin: 0 0; }
+.night .stage.running { color: var(--cyan); }
+.night .stage.done > :first-child { color: var(--ink); }
+.night .stage.done > :last-child { color: var(--hue); }
+@media (max-width: 47.99rem) { .night .stage { grid-template-columns: minmax(0, 7rem) minmax(0, 1fr); } }
 
 .night .copy output { font-family: var(--night-font); font-weight: 500; font-stretch: normal; }
 .night .copy button { min-height: 44px; border-radius: 4px; background: transparent; }
 .night .copy button:hover { background: var(--ink); color: var(--paper); }
 
 @media (prefers-reduced-motion: reduce) {
-  .night .lights { animation: none; }
+  .night :is(.lights, .drift, .device img, .steam, .message) { animation: none; }
+  .night .drift { opacity: 0; }
+  .night .room .hue { transition: none; }
   .night .room :is(.still, .page, button) { transition: none; }
 }
