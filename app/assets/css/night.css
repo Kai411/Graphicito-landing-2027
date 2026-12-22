@@ -189,10 +189,10 @@ html:has(.night) body::before { display: none; }
 .night .device { position: absolute; }
 .night .device img { display: block; width: 100%; height: 100%; }
 /* Two lights wander behind the still devices at different speeds, so the glow swells, shifts and never quite repeats. */
-.night .drift { position: absolute; left: 34%; top: -8%; width: 66%; height: 76%; background: radial-gradient(closest-side, #A6FFF0, #55C8F2 34%, color-mix(in srgb, #3B7BF0 45%, transparent) 64%, transparent); animation: night-drift 7s ease-in-out infinite alternate; }
-.night .drift.deep { left: 28%; top: -4%; width: 74%; height: 84%; background: radial-gradient(closest-side, #6D7BFF, #3F3BEB 40%, color-mix(in srgb, #2A1FC2 50%, transparent) 68%, transparent); animation: night-drift-deep 11s ease-in-out infinite alternate; }
-.night .light .drift { background: radial-gradient(closest-side, #7FF0E0, #9BD2FB 40%, color-mix(in srgb, #B9BEFF 50%, transparent) 68%, transparent); }
-.night .light .drift.deep { background: radial-gradient(closest-side, #A9A6FF, #C3C6FF 44%, transparent); }
+.night .drift { position: absolute; left: 34%; top: -8%; width: 66%; height: 76%; background: radial-gradient(closest-side, #97F5F0, #8FF0F1, #7EE4F1, #6BD6F1FC, #5BC6F2EC, #4FB4F1D1, #479FF1AE, #418CF087, #3D80F060, #3B7CF03B, #3B7BF01D, #3B7BF008, #3B7BF000); animation: night-drift 7s ease-in-out infinite alternate; }
+.night .drift.deep { left: 28%; top: -4%; width: 74%; height: 84%; background: radial-gradient(closest-side, #6671FC, #626CFA, #5A60F7, #5053F2, #4746EDFD, #3F3BE6EC, #3831DCCC, #3229D1A3, #2D23C876, #2B20C34A, #2A1FC224, #2A1FC20A, #2A1FC200); animation: night-drift-deep 11s ease-in-out infinite alternate; }
+.night .light .drift { background: radial-gradient(closest-side, #83EBE4, #86E9E6, #8BE3EB, #91DDF1, #97D7F6FD, #9ED1FAEC, #A6CBFCCC, #AEC5FEA3, #B5C1FE76, #B8BFFF4A, #B9BEFF24, #B9BEFF0A, #B9BEFF00); }
+.night .light .drift.deep { background: radial-gradient(closest-side, #ADABFF, #AFADFF, #B3B2FF, #B8B8FF, #BCBEFFFD, #C0C3FFEC, #C2C5FFCC, #C3C6FFA3, #C3C6FF76, #C3C6FF4A, #C3C6FF24, #C3C6FF0A, #C3C6FF00); }
 @keyframes night-drift {
   from { opacity: 0.4; transform: translate(-30%, 8%) scale(0.75); }
   50% { opacity: 0.95; }
