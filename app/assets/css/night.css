@@ -61,6 +61,10 @@ html:has(.night) body::before { display: none; }
 .night .t-close { font-size: clamp(2.9rem, min(8vw, 14vh), 7rem); }
 .night .t-lead { font-size: clamp(1.0625rem, min(0.5rem + 0.67vw, 2.3vh), 1.1875rem); line-height: 1.5; }
 .night :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+/* One set of column lines for the whole page: thirds. Titles take the first two, and every lead,
+   description, log detail and last figure starts on the third. First lines share a baseline. */
+.night .cols { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 24px; row-gap: 16px; align-items: first baseline; }
+@media (min-width: 48rem) { .night .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } .night .cols > :first-child { grid-column: span 2; } }
 .night .band { padding-block: clamp(72px, 13vh, 120px); }
 
 /* Noctilucent glow on the ultramarine bands. A band has no hard edge: it rises out of the section
