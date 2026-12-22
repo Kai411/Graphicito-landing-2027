@@ -61,6 +61,7 @@ html:has(.night) body::before { display: none; }
 /* Type. Sizes are held back by height as well as width, so a 13" laptop gets smaller, calmer type. */
 .night :is(h1, h2, h3) { font-family: var(--night-font); font-weight: 500; font-stretch: normal; letter-spacing: -0.035em; }
 .night h1 { font-size: clamp(2.6rem, min(4.5vw, 8.4vh), 4.375rem); line-height: 1; }
+@media (max-width: 47.99rem) and (max-height: 620px) { .night h1 { font-size: 2.1rem; } } /* small phones: leave room for the devices */
 .night { --h2: clamp(2.1rem, min(4vw, 7.4vh), 3.75rem); }
 .night h2 { font-size: var(--h2); line-height: 1.02; }
 .night h3 { letter-spacing: -0.03em; line-height: 1.1; }
@@ -170,11 +171,16 @@ html:has(.night) body::before { display: none; }
 .night .hero-pic .light, :root[data-night="light"] .night .hero-pic .dark { display: none; }
 :root[data-night="light"] .night .hero-pic .light { display: block; }
 /* Narrow and portrait views show the right 56.5% of the picture, where the devices are. The backdrop is a
-   taller render of that part: it starts 10.667% above .set and its floor runs on under the text (site.py). */
+   taller render of that part: it starts 10.667% above .set and its floor runs on under the text (site.py).
+   On short screens the set shrinks to the height the text leaves. The render then stops short of the left
+   edge, where it fades into .under: the first 4% of the same picture, stretched sideways to fill the gap. */
+.night .hero-pic .under { display: none; }
 @media (max-width: 47.99rem), (max-aspect-ratio: 19/20) {
   .night .hero-pic { overflow: visible; }
-  .night .hero-pic .set { --w: 177cqw; left: calc(100cqw - var(--w)); top: calc((100cqh - var(--w) / 1.6) * 0.62); }
-  .night .hero-pic .backdrop { left: 42.5%; top: -10.667%; width: 57.5%; height: auto; max-width: none; aspect-ratio: 828 / 2346; mask-image: linear-gradient(to top, transparent, #000 12%, #000 97%, transparent); }
+  .night .hero-pic .set { --w: min(177cqw, 285cqh); left: calc(100cqw - var(--w)); top: calc((100cqh - var(--w) / 1.6) / 2); }
+  .night .hero-pic .backdrop { left: 42.5%; top: -10.667%; width: 57.5%; height: auto; max-width: none; aspect-ratio: 828 / 2346; mask-image: linear-gradient(to top, transparent, #000 12%, #000 97%, transparent), linear-gradient(to right, transparent, #000 7%); mask-composite: intersect; }
+  .night .hero-pic .under { display: block; }
+  .night .hero-pic .under .backdrop { left: calc(100% - 100cqw); width: calc(25 * (100cqw - 0.535 * var(--w))); height: calc(0.575 * var(--w) * 2346 / 828); aspect-ratio: auto; mask-image: linear-gradient(to top, transparent, #000 12%, #000 97%, transparent); }
   .night .trusted { border: 0; background: linear-gradient(to top, var(--paper), transparent); }
   /* In the light theme the floor runs on until the dark room below fades in over it. */
   :root[data-night="light"] .night #hero { padding-bottom: 110px; background: linear-gradient(to bottom, transparent 40%, #A3A7C3 60%); }
