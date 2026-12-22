@@ -45,6 +45,9 @@
   @media (max-width: 47.99rem), (max-aspect-ratio: 19/20) { @slot; }
 }
 
+/* Small phones with the browser bars showing. */
+@custom-variant short (@media (max-height: 620px));
+
 /* Page ground, colour and font sit outside @layer on purpose: unlayered rules from a host page or
    embed (for example a preview wrapper's body { color:#000 }) would otherwise beat Tailwind's base layer. */
 html { overflow-x: clip; background: var(--paper); }
