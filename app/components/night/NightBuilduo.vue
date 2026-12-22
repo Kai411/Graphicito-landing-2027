@@ -4,7 +4,7 @@ const b = site.builduo
 </script>
 
 <template>
-  <section id="builduo" aria-labelledby="n-bd" class="band bg-linear-to-b from-paper to-paper-2 to-[140px]">
+  <section id="builduo" aria-labelledby="n-bd" class="band lift">
     <div class="wrap">
       <div class="cols rv">
         <h2 id="n-bd" class="max-w-[12em]">{{ b.title }}</h2>

@@ -10,7 +10,6 @@
 .night {
   --ground: #070818;   /* night. Bands fade into these two, so .ultra must not re-point them */
   --ground-2: #0F1130; /* raised bands */
-  --dusk: #1A1378;     /* the glow passes through this on its way down to the ground */
   --paper: var(--ground);
   --paper-2: var(--ground-2);
   --ink: #EAF4F6;     /* screen white */
@@ -22,6 +21,8 @@
   --hue: #7CF2E0;     /* the first figure, finished deploy stages and the current client */
   --hue-2: #A99CFF;   /* violet, for the last figure */
   --head: 72px;
+  /* Every gradient eases in and out (smoothstep in even steps), so none ends on a visible line. */
+  --eased: rgb(0 0 0 / 100%), rgb(0 0 0 / 97.2%), rgb(0 0 0 / 89.6%), rgb(0 0 0 / 78.4%), rgb(0 0 0 / 64.8%), rgb(0 0 0 / 50%), rgb(0 0 0 / 35.2%), rgb(0 0 0 / 21.6%), rgb(0 0 0 / 10.4%), rgb(0 0 0 / 2.8%), rgb(0 0 0 / 0%);
   --night-font: "Host Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: dark;
   position: relative;
@@ -32,7 +33,6 @@
 :root[data-night="light"] .night {
   --ground: #F0F2FB;
   --ground-2: #FFFFFF;
-  --dusk: #B4C8FA;
   --ink: #0B0D2A;
   --ink-2: #4F557C;
   --brand: #2A1FC2;
@@ -43,18 +43,15 @@
   --hue-2: #7A35D8;
   color-scheme: light;
 }
-/* Ultramarine, the contrast to aqua: full-width bands, the same in dark and light. */
+/* Bands that stay dark, with light text, in both themes: Services and Contact. */
 :root .night .ultra {
-  --paper: #2A1FC2;
-  --paper-2: #2118A0;
   --ink: #F1F7FA;
-  --ink-2: #CFD0FA;
+  --ink-2: #A9B2D6;
   --brand: #7CF2E0;
   --on-brand: #071A33;
-  --fog: #5F56DE;
+  --fog: #2C3266;
   --cyan: #A9F7EA;
   --hue: #7CF2E0;
-  background: var(--paper);
   color: var(--ink);
 }
 html:has(.night), html:has(.night) body { background: #070818; }
@@ -81,30 +78,40 @@ html:has(.night) body::before { display: none; }
 @media (min-width: 48rem) { .night .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } .night .cols > :first-child { grid-column: span 2; } .night .cols > :nth-child(2) { margin-top: calc(0.157 * var(--h2) - 0.397 * 1.1rem); } }
 .night .band { padding-block: clamp(72px, 13vh, 120px); }
 
-/* Noctilucent glow on the ultramarine bands. A band has no hard edge: it rises out of the section
-   above and sinks into the one below (--above, --below), with the azure to aqua glow low on the
-   horizon. The fades and the glow stay in the padding, so text always sits on ultramarine. */
-:root .night .ultra { --above: var(--ground); --below: var(--ground); --rise: 150px;
-  --fade: var(--above), color-mix(in srgb, var(--above) 82%, transparent) 22%, color-mix(in srgb, var(--above) 46%, transparent) 52%, color-mix(in srgb, var(--above) 14%, transparent) 80%, transparent;
-  --sink: var(--below), color-mix(in srgb, var(--below) 55%, var(--dusk)) 24%, color-mix(in srgb, var(--dusk) 78%, transparent) 50%, color-mix(in srgb, var(--dusk) 28%, transparent) 76%, transparent;
-  --glow: #86F6E4, #4FB6EE 30%, #2F62E2 60%, transparent;
-  padding-top: calc(var(--rise) + 56px); }
-:root .night .ultra.glow-end { padding-bottom: 330px; background:
-  linear-gradient(to bottom, var(--fade)) top / 100% var(--rise) no-repeat,
-  linear-gradient(to top, var(--sink)) bottom / 100% 170px no-repeat,
-  radial-gradient(ellipse 78% 190px at 58% calc(100% - 150px), var(--glow)) var(--paper); }
-:root .night .ultra.glow-side { --below: var(--ground-2); background:
-  linear-gradient(to bottom, var(--sink)) top / 100% var(--rise) no-repeat,
-  radial-gradient(ellipse 46% 78% at 104% 44%, var(--glow)) var(--paper); }
-@media (max-width: 47.99rem) {
-  :root .night .ultra.glow-end { padding-bottom: 270px; background:
-    linear-gradient(to bottom, var(--fade)) top / 100% var(--rise) no-repeat,
-    linear-gradient(to top, var(--sink)) bottom / 100% 140px no-repeat,
-    radial-gradient(ellipse 120% 160px at 60% calc(100% - 122px), var(--glow)) var(--paper); }
-  :root .night .ultra.glow-side { padding-top: 330px; background:
-    linear-gradient(to bottom, var(--sink)) top / 100% var(--rise) no-repeat,
-    radial-gradient(ellipse 120% 180px at 60% 140px, var(--glow)) var(--paper); }
-}
+/* Services: dusk. The band leaves the dark Work room, deepens to ultramarine and sets on a lit horizon,
+   with the next section's ground below the line. The arc is one circle: --r is its radius, --t the
+   thickness of the light, --haze how far the glow reaches up. Every stop list is a smoothed curve
+   through its key colours, so neither side of the light ends on a line. */
+:root .night .dusk { --r: 185vw; --t: clamp(12px, 1.7vw, 25px); --haze: 300px; --drop: clamp(130px, 17vw, 245px);
+  --paper: #1A2898; --ink-2: #D3D8FA; --fog: #4650C8;
+  padding-bottom: calc(var(--drop) + clamp(190px, 17vw, 245px));
+  background:
+    radial-gradient(circle calc(var(--r) + 2.6 * var(--t) + var(--haze)) at 50% calc(100% - var(--drop) + var(--r)), var(--horizon)),
+    linear-gradient(to bottom, #070818 0%, #07091B 4.4%, #080A22 8.8%, #090C2D 13.2%, #0A0F39 17.6%, #0B1144 22%, #0D1553 27.2%, #101964 32.4%, #131F76 37.6%, #172488 42.8%, #1A2898 48%, #1C2BA5 52.8%, #1F2EB3 57.6%, #2131BF 62.4%, #2333C9 67.2%, #2536D0 72%, #2739D6 77.6%, #293DDA 83.2%, #2A41DE 88.8%, #2C43E1 94.4%, #2C44E2 100%); }
+.night .dusk { --horizon: #070818 calc(var(--r) - 3.6 * var(--t)), #07091D calc(var(--r) - 3.2 * var(--t)), #080D29 calc(var(--r) - 2.8 * var(--t)), #0A133C calc(var(--r) - 2.4 * var(--t)), #0C1B52 calc(var(--r) - 2 * var(--t)), #0F286C calc(var(--r) - 1.75 * var(--t)), #174193 calc(var(--r) - 1.5 * var(--t)), #2160B9 calc(var(--r) - 1.25 * var(--t)), #2F80D2 calc(var(--r) - 1 * var(--t)), #4B9FDB calc(var(--r) - 0.81 * var(--t)), #79C4E3 calc(var(--r) - 0.62 * var(--t)), #A5E4E9 calc(var(--r) - 0.44 * var(--t)), #B8F2EC calc(var(--r) - 0.25 * var(--t)), #B5F1ED calc(var(--r) - 0.11 * var(--t)), #AFEEEE calc(var(--r) + 0.03 * var(--t)), #A7EAEF calc(var(--r) + 0.16 * var(--t)), #9FE6F0 calc(var(--r) + 0.3 * var(--t)), #8ED8F1FD calc(var(--r) + 0.55 * var(--t)), #79C1F3F9 calc(var(--r) + 0.8 * var(--t)), #66ACF4F5 calc(var(--r) + 1.05 * var(--t)), #5C9FF4F0 calc(var(--r) + 1.3 * var(--t)), #4F8AF3DF calc(var(--r) + 1.62 * var(--t) + 0.025 * var(--haze)), #477CF1CE calc(var(--r) + 1.95 * var(--t) + 0.05 * var(--haze)), #4273EEBE calc(var(--r) + 2.28 * var(--t) + 0.075 * var(--haze)), #3F6DECB0 calc(var(--r) + 2.6 * var(--t) + 0.1 * var(--haze)), #3A64E993 calc(var(--r) + 2.6 * var(--t) + 0.188 * var(--haze)), #375DE779 calc(var(--r) + 2.6 * var(--t) + 0.275 * var(--haze)), #3559E563 calc(var(--r) + 2.6 * var(--t) + 0.362 * var(--haze)), #3355E450 calc(var(--r) + 2.6 * var(--t) + 0.45 * var(--haze)), #304FE335 calc(var(--r) + 2.6 * var(--t) + 0.588 * var(--haze)), #2E49E31B calc(var(--r) + 2.6 * var(--t) + 0.725 * var(--haze)), #2D46E207 calc(var(--r) + 2.6 * var(--t) + 0.863 * var(--haze)), #2C44E200 calc(var(--r) + 2.6 * var(--t) + 1 * var(--haze)); }
+:root[data-night="light"] .night .dusk { --horizon: #F0F2FB calc(var(--r) - 3.6 * var(--t)), #EEF1FB calc(var(--r) - 3.2 * var(--t)), #EAEFFB calc(var(--r) - 2.8 * var(--t)), #E4EDFB calc(var(--r) - 2.4 * var(--t)), #DDEBFB calc(var(--r) - 2 * var(--t)), #D6EAFB calc(var(--r) - 1.75 * var(--t)), #CEE9F9 calc(var(--r) - 1.5 * var(--t)), #C5E8F8 calc(var(--r) - 1.25 * var(--t)), #BFE8F6 calc(var(--r) - 1 * var(--t)), #BDEAF4 calc(var(--r) - 0.81 * var(--t)), #BCEDF0 calc(var(--r) - 0.62 * var(--t)), #BAF0ED calc(var(--r) - 0.44 * var(--t)), #B8F2EC calc(var(--r) - 0.25 * var(--t)), #B4F1EC calc(var(--r) - 0.11 * var(--t)), #AEEEEE calc(var(--r) + 0.03 * var(--t)), #A7EAEF calc(var(--r) + 0.16 * var(--t)), #9FE6F0 calc(var(--r) + 0.3 * var(--t)), #8ED8F1FD calc(var(--r) + 0.55 * var(--t)), #79C1F3F9 calc(var(--r) + 0.8 * var(--t)), #66ACF4F5 calc(var(--r) + 1.05 * var(--t)), #5C9FF4F0 calc(var(--r) + 1.3 * var(--t)), #4F8AF3DF calc(var(--r) + 1.62 * var(--t) + 0.025 * var(--haze)), #477CF1CE calc(var(--r) + 1.95 * var(--t) + 0.05 * var(--haze)), #4273EEBE calc(var(--r) + 2.28 * var(--t) + 0.075 * var(--haze)), #3F6DECB0 calc(var(--r) + 2.6 * var(--t) + 0.1 * var(--haze)), #3A64E993 calc(var(--r) + 2.6 * var(--t) + 0.188 * var(--haze)), #375DE779 calc(var(--r) + 2.6 * var(--t) + 0.275 * var(--haze)), #3559E563 calc(var(--r) + 2.6 * var(--t) + 0.362 * var(--haze)), #3355E450 calc(var(--r) + 2.6 * var(--t) + 0.45 * var(--haze)), #304FE335 calc(var(--r) + 2.6 * var(--t) + 0.588 * var(--haze)), #2E49E31B calc(var(--r) + 2.6 * var(--t) + 0.725 * var(--haze)), #2D46E207 calc(var(--r) + 2.6 * var(--t) + 0.863 * var(--haze)), #2C44E200 calc(var(--r) + 2.6 * var(--t) + 1 * var(--haze)); }
+@media (max-width: 47.99rem) { :root .night .dusk { --r: 210vw; } }
+
+/* Contact: night in both themes, with a wave of light behind the text. The picture is dark where the
+   words are and brightest at the right. ::before carries the section above down into it. */
+:root .night .sea { --paper: #070818; --above: var(--ground-2); --via: var(--above); --rise: 210px; position: relative; isolation: isolate; background: var(--paper); }
+.night .sea::before, .night .sea::after { content: ""; position: absolute; z-index: -1; pointer-events: none; }
+.night .sea::before { inset: 0 0 auto; height: var(--rise); background: linear-gradient(to bottom, var(--above), var(--via)); mask-image: linear-gradient(to bottom, var(--eased)); }
+.night .sea::after { inset: 0; z-index: -2; background: url("/images/night/contact-wave.webp") 50% 50% / 100% 100% no-repeat; }
+@media (max-width: 47.99rem) { .night .sea::after { background-image: url("/images/night/contact-wave-tall.webp"); } }
+/* Out of the daylight page the fade needs its own room, as light words cannot sit on it, and it goes by
+   way of blue, not grey. The wave starts below it, so it keeps its place behind the words. */
+:root[data-night="light"] .night .sea { --via: #2C44E2; padding-top: calc(var(--rise) + 24px); }
+:root[data-night="light"] .night .sea::after { top: 124px; }
+
+/* The machines' picture has no frame on the dark page: its glow fades out on all four sides. */
+:root:not([data-night="light"]) .night .stack { mask:
+  linear-gradient(to left, var(--eased)) left / 14% 100% no-repeat, linear-gradient(to right, var(--eased)) right / 14% 100% no-repeat, linear-gradient(#000, #000) center / 72.2% 100% no-repeat; }
+:root:not([data-night="light"]) .night .stack > img { mask:
+  linear-gradient(to top, var(--eased)) top / 100% 14% no-repeat, linear-gradient(to bottom, var(--eased)) bottom / 100% 14% no-repeat, linear-gradient(#000, #000) center / 100% 72.2% no-repeat; }
+
+/* Builduo rises onto the raised ground. */
+.night .lift { background: linear-gradient(to bottom, var(--ground), color-mix(in srgb, var(--ground-2) 2.8%, var(--ground)), color-mix(in srgb, var(--ground-2) 10.4%, var(--ground)), color-mix(in srgb, var(--ground-2) 21.6%, var(--ground)), color-mix(in srgb, var(--ground-2) 35.2%, var(--ground)), color-mix(in srgb, var(--ground-2) 50%, var(--ground)), color-mix(in srgb, var(--ground-2) 64.8%, var(--ground)), color-mix(in srgb, var(--ground-2) 78.4%, var(--ground)), color-mix(in srgb, var(--ground-2) 89.6%, var(--ground)), color-mix(in srgb, var(--ground-2) 97.2%, var(--ground)), var(--ground-2)) top / 100% 240px no-repeat var(--ground-2); }
 
 /* Service rows: the name is larger than its description, so its own margin levels their capitals (see .cols). */
 @media (min-width: 48rem) { .night .service > :nth-child(2) { margin-top: calc(0.197 * clamp(1.625rem, 2.9vw, 2.5rem) - 0.397 * 1.0625rem); } }
@@ -126,8 +133,8 @@ html:has(.night) body::before { display: none; }
 }
 .night .room .view { position: sticky; top: 0; height: 100svh; overflow: clip; }
 .night .room .view::before, .night .room .view::after { content: ""; position: absolute; inset-inline: 0; z-index: 1; pointer-events: none; }
-.night .room .view::before { top: 0; height: calc(var(--head) + 120px); background: linear-gradient(to bottom, var(--paper) var(--head), color-mix(in srgb, var(--paper) 50%, transparent) 66%, transparent); }
-.night .room .view::after { bottom: 0; height: 15%; background: linear-gradient(to top, var(--paper), color-mix(in srgb, var(--paper) 50%, transparent) 45%, transparent); }
+.night .room .view::before { top: 0; height: calc(var(--head) + 120px); background: var(--paper); mask: linear-gradient(#000, #000) top / 100% var(--head) no-repeat, linear-gradient(to bottom, var(--eased)) bottom / 100% calc(100% - var(--head)) no-repeat; }
+.night .room .view::after { bottom: 0; height: 15%; background: var(--paper); mask-image: linear-gradient(to top, var(--eased)); }
 .night .room .set { position: absolute; right: 0; top: 50%; width: var(--w); aspect-ratio: 1.6; transform: translateY(-50%); }
 .night .room .still { position: absolute; inset: 0; width: 100%; height: 100%; }
 .night .room .screen { position: absolute; left: 39.759%; top: 29.941%; width: 51.852%; height: 51.852%; overflow: hidden; border-radius: 3.25% / 5.2%; background: #000; }
@@ -165,8 +172,7 @@ html:has(.night) body::before { display: none; }
 @media (min-aspect-ratio: 5/4) and (max-height: 520px) { .night .room :is(.t-lead, ul) { display: none; } .night .room .view::before { height: var(--head); } }
 /* The daylight page meets the dark room, and Services leaves it, through a fade. */
 :root[data-night="light"] .night .room { margin-top: 110px; }
-:root[data-night="light"] .night .room::before { content: ""; position: absolute; z-index: 1; bottom: 100%; inset-inline: 0; height: 110px; pointer-events: none; background: linear-gradient(to top, #070818, color-mix(in srgb, #070818 45%, transparent) 45%, transparent); }
-:root .night .room + .ultra { --above: #070818; }
+:root[data-night="light"] .night .room::before { content: ""; position: absolute; z-index: 1; bottom: 100%; inset-inline: 0; height: 110px; pointer-events: none; background: #070818; mask-image: linear-gradient(to top, var(--eased)); }
 
 /* The hero picture. .set keeps the render's 16:10 shape and covers the view, like object-fit: cover,
    so the device cut-outs stay in place on the room. */
@@ -192,10 +198,10 @@ html:has(.night) body::before { display: none; }
 .night .device { position: absolute; }
 .night .device img { display: block; width: 100%; height: 100%; }
 /* Two lights wander behind the still devices at different speeds, so the glow swells, shifts and never quite repeats. */
-.night .drift { position: absolute; left: 34%; top: -8%; width: 66%; height: 76%; background: radial-gradient(closest-side, #A6FFF0, #55C8F2 34%, color-mix(in srgb, #3B7BF0 45%, transparent) 64%, transparent); animation: night-drift 7s ease-in-out infinite alternate; }
-.night .drift.deep { left: 28%; top: -4%; width: 74%; height: 84%; background: radial-gradient(closest-side, #6D7BFF, #3F3BEB 40%, color-mix(in srgb, #2A1FC2 50%, transparent) 68%, transparent); animation: night-drift-deep 11s ease-in-out infinite alternate; }
-.night .light .drift { background: radial-gradient(closest-side, #7FF0E0, #9BD2FB 40%, color-mix(in srgb, #B9BEFF 50%, transparent) 68%, transparent); }
-.night .light .drift.deep { background: radial-gradient(closest-side, #A9A6FF, #C3C6FF 44%, transparent); }
+.night .drift { position: absolute; left: 34%; top: -8%; width: 66%; height: 76%; background: radial-gradient(closest-side, #97F5F0, #8FF0F1, #7EE4F1, #6BD6F1FC, #5BC6F2EC, #4FB4F1D1, #479FF1AE, #418CF087, #3D80F060, #3B7CF03B, #3B7BF01D, #3B7BF008, #3B7BF000); animation: night-drift 7s ease-in-out infinite alternate; }
+.night .drift.deep { left: 28%; top: -4%; width: 74%; height: 84%; background: radial-gradient(closest-side, #6671FC, #626CFA, #5A60F7, #5053F2, #4746EDFD, #3F3BE6EC, #3831DCCC, #3229D1A3, #2D23C876, #2B20C34A, #2A1FC224, #2A1FC20A, #2A1FC200); animation: night-drift-deep 11s ease-in-out infinite alternate; }
+.night .light .drift { background: radial-gradient(closest-side, #83EBE4, #86E9E6, #8BE3EB, #91DDF1, #97D7F6FD, #9ED1FAEC, #A6CBFCCC, #AEC5FEA3, #B5C1FE76, #B8BFFF4A, #B9BEFF24, #B9BEFF0A, #B9BEFF00); }
+.night .light .drift.deep { background: radial-gradient(closest-side, #ADABFF, #AFADFF, #B3B2FF, #B8B8FF, #BCBEFFFD, #C0C3FFEC, #C2C5FFCC, #C3C6FFA3, #C3C6FF76, #C3C6FF4A, #C3C6FF24, #C3C6FF0A, #C3C6FF00); }
 @keyframes night-drift {
   from { opacity: 0.4; transform: translate(-30%, 8%) scale(0.75); }
   50% { opacity: 0.95; }
