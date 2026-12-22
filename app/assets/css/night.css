@@ -5,14 +5,14 @@
    Tailwind utilities (bg-paper, text-ink-2, border-fog) pick up this palette. Dark is the default;
    data-night="light" on <html> switches to the daylight version. */
 .night {
-  --paper: #080D0E;   /* room */
-  --paper-2: #111A1C; /* shadow: raised bands */
-  --ink: #E9F0EE;     /* screen white */
-  --ink-2: #9AAAA9;
-  --brand: #86E0CF;   /* aquamarine: actions only */
-  --on-brand: #07201C;
-  --fog: #26363A;     /* hairlines */
-  --cyan: #74C6DA;    /* links and focus */
+  --paper: #070818;   /* night */
+  --paper-2: #0F1130; /* raised bands */
+  --ink: #EAF4F6;     /* screen white */
+  --ink-2: #A0A9CC;
+  --brand: #7CF2E0;   /* aqua: actions only */
+  --on-brand: #071A33;
+  --fog: #272B58;     /* hairlines */
+  --cyan: #8AD4FF;    /* links and focus */
   --head: 72px;
   --night-font: "Host Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: dark;
@@ -22,31 +22,31 @@
   font-family: var(--night-font);
 }
 :root[data-night="light"] .night {
-  --paper: #EEF1F0;
+  --paper: #F0F2FB;
   --paper-2: #FFFFFF;
-  --ink: #0B1516;
-  --ink-2: #4C5D5D;
-  --brand: #0B6A60;
+  --ink: #0B0D2A;
+  --ink-2: #4F557C;
+  --brand: #2A1FC2;
   --on-brand: #FFFFFF;
-  --fog: #CBD5D3;
-  --cyan: #1A6580;
+  --fog: #CDD2EA;
+  --cyan: #2A1FC2;
   color-scheme: light;
 }
-/* Royal blue, the contrast to aquamarine: full-width bands, the same in dark and light. */
-:root .night .royal {
-  --paper: #1F3DB8;
-  --paper-2: #1A339C;
-  --ink: #F0F5F4;
-  --ink-2: #C9D5F7;
-  --brand: #86E0CF;
-  --on-brand: #07201C;
-  --fog: #5670D3;
-  --cyan: #A6EBDD;
+/* Ultramarine, the contrast to aqua: full-width bands, the same in dark and light. */
+:root .night .ultra {
+  --paper: #2A1FC2;
+  --paper-2: #2118A0;
+  --ink: #F1F7FA;
+  --ink-2: #CFD0FA;
+  --brand: #7CF2E0;
+  --on-brand: #071A33;
+  --fog: #5F56DE;
+  --cyan: #A9F7EA;
   background: var(--paper);
   color: var(--ink);
 }
-html:has(.night), html:has(.night) body { background: #080D0E; }
-html[data-night="light"]:has(.night), html[data-night="light"]:has(.night) body { background: #EEF1F0; }
+html:has(.night), html:has(.night) body { background: #070818; }
+html[data-night="light"]:has(.night), html[data-night="light"]:has(.night) body { background: #F0F2FB; }
 html:has(.night) body::before { display: none; }
 
 /* Type. Sizes are held back by height as well as width, so a 13" laptop gets smaller, calmer type. */
@@ -59,6 +59,11 @@ html:has(.night) body::before { display: none; }
 .night :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .night .band { padding-block: clamp(72px, 13vh, 120px); }
 
+/* Noctilucent clouds behind the closing band, faded out under the headline. */
+.night .sky { position: relative; isolation: isolate; }
+.night .sky-pic { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 100% 0; mask-image: linear-gradient(90deg, transparent 56%, #000 90%); }
+@media (max-width: 47.99rem) { .night .sky-pic { display: none; } }
+
 /* Film grain: one still tile over the whole view. It never animates, so scrolling stays cheap. */
 .night .grain {
   position: fixed; inset: 0; z-index: 40; pointer-events: none;
@@ -66,7 +71,7 @@ html:has(.night) body::before { display: none; }
 }
 :root[data-night="light"] .night .grain { opacity: 0.5; }
 
-/* Pictures wait in tone: the large ones royal blue to aquamarine, the small ones aquamarine only.
+/* Pictures wait in tone: the large ones ultramarine to aqua, the small ones aqua only.
    The real colours come up on hover, or as a card crosses the middle of the view on touch
    screens (.lit). */
 .night .shot img + img { opacity: 0; transition: opacity 0.35s ease-out; }

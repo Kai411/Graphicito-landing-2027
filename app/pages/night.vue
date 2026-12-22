@@ -11,8 +11,8 @@ useHead({
   meta: [
     { name: 'robots', content: 'noindex' }, // same copy as /, so keep it out of search
     // replaces the main site's browser-bar colours on this page
-    { name: 'theme-color', content: '#080D0E', media: '(prefers-color-scheme: light)' },
-    { name: 'theme-color', content: '#080D0E', media: '(prefers-color-scheme: dark)' },
+    { name: 'theme-color', content: '#070818', media: '(prefers-color-scheme: light)' },
+    { name: 'theme-color', content: '#070818', media: '(prefers-color-scheme: dark)' },
   ],
   link: [{ rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap' }],
   script: [{ innerHTML: nightThemeBoot, tagPosition: 'head' }],

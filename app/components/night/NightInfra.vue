@@ -15,7 +15,7 @@ const leave = (e: PointerEvent) => { if (e.pointerType !== 'touch') pick(n - 1) 
 <template>
   <section id="infrastructure" aria-labelledby="n-infra" class="band">
     <div class="wrap grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-stretch gap-[clamp(32px,5vw,80px)] max-md:grid-cols-1">
-      <div class="rv relative aspect-[8/9] overflow-hidden rounded-[4px] bg-[#080D0E] max-md:aspect-square">
+      <div class="rv relative aspect-[8/9] overflow-hidden rounded-[4px] bg-[#070818] max-md:aspect-square">
         <img
           v-for="(p, i) in s.pipeline"
           :key="p.label"
