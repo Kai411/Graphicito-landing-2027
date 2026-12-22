@@ -29,6 +29,9 @@ const BEAT = 900
 const root = ref<HTMLElement | null>(null)
 const active = ref(0)
 const pages = ref<HTMLElement[]>([])
+// Only the first client's pictures come with the page. The rest wait until it has loaded, so ten pictures
+// that aren't on screen don't compete with the hero for a phone's connection.
+const all = ref(false)
 let goal = -1
 let stop = () => {}
 const letGo = () => { goal = -1 } // the visitor scrolls away before the jump lands
@@ -60,6 +63,9 @@ function ease(_time: number, ms: number) {
 }
 
 onMounted(() => {
+  const loadAll = () => { all.value = true }
+  if (document.readyState === 'complete') loadAll()
+  else addEventListener('load', loadAll, { once: true })
   const { $gsap, $ScrollTrigger } = useNuxtApp()
   const moves = !prefersReducedMotion()
   const st = $ScrollTrigger.create({
@@ -86,6 +92,7 @@ onMounted(() => {
   addEventListener('touchmove', letGo, { passive: true })
   stop = () => {
     st.kill()
+    removeEventListener('load', loadAll)
     $gsap.ticker.remove(ease)
     removeEventListener('wheel', letGo)
     removeEventListener('touchmove', letGo)
@@ -111,7 +118,7 @@ function show(i: number) {
         <img
           v-for="(p, i) in projects"
           :key="p.name"
-          :src="still(p.image!)"
+          :src="all || !i ? still(p.image!) : undefined"
           alt=""
           loading="lazy"
           decoding="async"
@@ -121,8 +128,8 @@ function show(i: number) {
         <div class="screen">
           <div v-for="(p, i) in projects" :key="p.name" ref="pages" class="page" :class="{ on: i === active, near: Math.abs(i - active) < 2 }" :aria-hidden="i !== active">
             <picture>
-              <source media="(max-width: 30rem)" :srcset="small(p.image!)">
-              <img :src="asset(p.image!)" :alt="`Screenshot of the ${p.name} project`" loading="lazy" decoding="async">
+              <source media="(max-width: 30rem)" :srcset="all || !i ? small(p.image!) : undefined">
+              <img :src="all || !i ? asset(p.image!) : undefined" :alt="`Screenshot of the ${p.name} project`" loading="lazy" decoding="async">
             </picture>
           </div>
         </div>
