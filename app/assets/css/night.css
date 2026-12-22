@@ -191,13 +191,15 @@ html:has(.night) body::before { display: none; }
 @media (max-width: 47.99rem), (max-aspect-ratio: 19/20) {
   .night .hero-pic { overflow: visible; }
   .night .hero-pic .set { --w: min(177cqw, 285cqh); left: calc(100cqw - var(--w)); top: calc((100cqh - var(--w) / 1.6) / 2); }
-  .night .hero-pic .backdrop { left: 42.5%; top: -10.667%; width: 57.5%; height: auto; max-width: none; aspect-ratio: 828 / 2346; mask-image: linear-gradient(to top, transparent, #000 12%, #000 97%, transparent), linear-gradient(to right, transparent, #000 7%); mask-composite: intersect; }
+  .night .hero-pic .backdrop { left: 42.5%; top: -10.667%; width: 57.5%; height: auto; max-width: none; aspect-ratio: 828 / 2346; mask-image: linear-gradient(to bottom, #000 88%, var(--eased)), linear-gradient(to top, #000 97%, var(--eased)), linear-gradient(to left, #000 93%, var(--eased)); mask-composite: intersect; }
   .night .hero-pic .under { display: block; }
-  .night .hero-pic .under .backdrop { left: calc(100% - 100cqw); width: calc(25 * (100cqw - 0.535 * var(--w))); height: calc(0.575 * var(--w) * 2346 / 828); aspect-ratio: auto; mask-image: linear-gradient(to top, transparent, #000 12%, #000 97%, transparent); }
-  .night .trusted { border: 0; background: linear-gradient(to top, var(--paper), transparent); }
+  .night .hero-pic .under .backdrop { left: calc(100% - 100cqw); width: calc(25 * (100cqw - 0.535 * var(--w))); height: calc(0.575 * var(--w) * 2346 / 828); aspect-ratio: auto; mask-image: linear-gradient(to bottom, #000 88%, var(--eased)), linear-gradient(to top, #000 97%, var(--eased)); }
+  .night .trusted { border: 0; background: none; isolation: isolate; }
+  .night .trusted::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper); mask-image: linear-gradient(to top, var(--eased)); }
   /* In the light theme the floor runs on until the dark room below fades in over it. */
-  :root[data-night="light"] .night #hero { padding-bottom: 110px; background: linear-gradient(to bottom, transparent 40%, #A3A7C3 60%); }
-  :root[data-night="light"] .night .trusted { background: none; }
+  :root[data-night="light"] .night #hero { padding-bottom: 110px; isolation: isolate; }
+  :root[data-night="light"] .night #hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #A3A7C3; mask-image: linear-gradient(to top, #000 40%, var(--eased) 60%); }
+  :root[data-night="light"] .night .trusted::before { content: none; }
   :root[data-night="light"] .night .trusted p { color: var(--ink); }
   :root[data-night="light"] .night .room { margin-top: 0; }
 }
