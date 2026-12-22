@@ -5,8 +5,11 @@
    Tailwind utilities (bg-paper, text-ink-2, border-fog) pick up this palette. Dark is the default;
    data-night="light" on <html> switches to the daylight version. */
 .night {
-  --paper: #070818;   /* night */
-  --paper-2: #0F1130; /* raised bands */
+  --ground: #070818;   /* night. Bands fade into these two, so .ultra must not re-point them */
+  --ground-2: #0F1130; /* raised bands */
+  --dusk: #1A1378;     /* the glow passes through this on its way down to the ground */
+  --paper: var(--ground);
+  --paper-2: var(--ground-2);
   --ink: #EAF4F6;     /* screen white */
   --ink-2: #A0A9CC;
   --brand: #7CF2E0;   /* aqua: actions only */
@@ -22,8 +25,9 @@
   font-family: var(--night-font);
 }
 :root[data-night="light"] .night {
-  --paper: #F0F2FB;
-  --paper-2: #FFFFFF;
+  --ground: #F0F2FB;
+  --ground-2: #FFFFFF;
+  --dusk: #B4C8FA;
   --ink: #0B0D2A;
   --ink-2: #4F557C;
   --brand: #2A1FC2;
@@ -59,11 +63,30 @@ html:has(.night) body::before { display: none; }
 .night :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .night .band { padding-block: clamp(72px, 13vh, 120px); }
 
-/* Noctilucent glow on the ultramarine bands: azure into aqua along one edge, kept in the padding
-   so text always sits on ultramarine. Contact glows from the empty right side on wide screens. */
-:root .night .ultra.glow-end { padding-bottom: calc(clamp(72px, 13vh, 120px) + 40px); background: linear-gradient(to bottom, var(--paper) calc(100% - 130px), #2F62E2 calc(100% - 78px), #4FB6EE calc(100% - 32px), #86F6E4) var(--paper); }
-:root .night .ultra.glow-side { background: radial-gradient(ellipse 46% 92% at 104% 26%, #86F6E4, #4FB6EE 28%, #2F62E2 58%, transparent) var(--paper); }
-@media (max-width: 47.99rem) { :root .night .ultra.glow-side { padding-top: 120px; background: linear-gradient(to top, var(--paper) calc(100% - 104px), #2F62E2 calc(100% - 62px), #4FB6EE calc(100% - 26px), #86F6E4) var(--paper); } }
+/* Noctilucent glow on the ultramarine bands. A band has no hard edge: it rises out of the section
+   above and sinks into the one below (--above, --below), with the azure to aqua glow low on the
+   horizon. The fades and the glow stay in the padding, so text always sits on ultramarine. */
+:root .night .ultra { --above: var(--ground); --below: var(--ground); --rise: 150px;
+  --fade: var(--above), color-mix(in srgb, var(--above) 82%, transparent) 22%, color-mix(in srgb, var(--above) 46%, transparent) 52%, color-mix(in srgb, var(--above) 14%, transparent) 80%, transparent;
+  --sink: var(--below), color-mix(in srgb, var(--below) 55%, var(--dusk)) 24%, color-mix(in srgb, var(--dusk) 78%, transparent) 50%, color-mix(in srgb, var(--dusk) 28%, transparent) 76%, transparent;
+  --glow: #86F6E4, #4FB6EE 30%, #2F62E2 60%, transparent;
+  padding-top: calc(var(--rise) + 56px); }
+:root .night .ultra.glow-end { padding-bottom: 330px; background:
+  linear-gradient(to bottom, var(--fade)) top / 100% var(--rise) no-repeat,
+  linear-gradient(to top, var(--sink)) bottom / 100% 170px no-repeat,
+  radial-gradient(ellipse 78% 190px at 58% calc(100% - 150px), var(--glow)) var(--paper); }
+:root .night .ultra.glow-side { --below: var(--ground-2); background:
+  linear-gradient(to bottom, var(--sink)) top / 100% var(--rise) no-repeat,
+  radial-gradient(ellipse 46% 78% at 104% 44%, var(--glow)) var(--paper); }
+@media (max-width: 47.99rem) {
+  :root .night .ultra.glow-end { padding-bottom: 270px; background:
+    linear-gradient(to bottom, var(--fade)) top / 100% var(--rise) no-repeat,
+    linear-gradient(to top, var(--sink)) bottom / 100% 140px no-repeat,
+    radial-gradient(ellipse 120% 160px at 60% calc(100% - 122px), var(--glow)) var(--paper); }
+  :root .night .ultra.glow-side { padding-top: 330px; background:
+    linear-gradient(to bottom, var(--sink)) top / 100% var(--rise) no-repeat,
+    radial-gradient(ellipse 120% 180px at 60% 140px, var(--glow)) var(--paper); }
+}
 
 /* Film grain: one still tile over the whole view. It never animates, so scrolling stays cheap. */
 .night .grain {
@@ -72,8 +95,8 @@ html:has(.night) body::before { display: none; }
 }
 :root[data-night="light"] .night .grain { opacity: 0.5; }
 
-/* Pictures wait in tone: the large ones ultramarine to aqua, the small ones aqua only.
-   The real colours come up on hover, or as a card crosses the middle of the view on touch
+/* Pictures wait in a night grade: the client's own colours, with ultramarine shadows and aqua
+   highlights. The untouched colours come up on hover, or as a card crosses the middle of the view on touch
    screens (.lit). */
 .night .shot img + img { opacity: 0; transition: opacity 0.35s ease-out; }
 .night .shot.lit img + img { opacity: 1; }
