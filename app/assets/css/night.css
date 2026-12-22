@@ -32,6 +32,19 @@
   --cyan: #1A6580;
   color-scheme: light;
 }
+/* Royal blue, the contrast to aquamarine: full-width bands, the same in dark and light. */
+:root .night .royal {
+  --paper: #1F3DB8;
+  --paper-2: #1A339C;
+  --ink: #F0F5F4;
+  --ink-2: #C9D5F7;
+  --brand: #86E0CF;
+  --on-brand: #07201C;
+  --fog: #5670D3;
+  --cyan: #A6EBDD;
+  background: var(--paper);
+  color: var(--ink);
+}
 html:has(.night), html:has(.night) body { background: #080D0E; }
 html[data-night="light"]:has(.night), html[data-night="light"]:has(.night) body { background: #EEF1F0; }
 html:has(.night) body::before { display: none; }
@@ -53,8 +66,9 @@ html:has(.night) body::before { display: none; }
 }
 :root[data-night="light"] .night .grain { opacity: 0.5; }
 
-/* Pictures wait in one aquamarine tone; the real colours come up on hover, or as a card
-   crosses the middle of the view on touch screens (.lit). */
+/* Pictures wait in tone: the large ones royal blue to aquamarine, the small ones aquamarine only.
+   The real colours come up on hover, or as a card crosses the middle of the view on touch
+   screens (.lit). */
 .night .shot img + img { opacity: 0; transition: opacity 0.35s ease-out; }
 .night .shot.lit img + img { opacity: 1; }
 @media (hover: hover) { .night .shot:hover img + img { opacity: 1; } }
