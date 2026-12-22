@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import '~/assets/css/night.css'
+import font from '~/assets/fonts/host-grotesk-latin.woff2?url'
 
 /**
  * Night still: an alternative design of the home page, kept separate from the one at /. It shares
@@ -14,7 +15,7 @@ useHead({
     { name: 'theme-color', content: '#070818', media: '(prefers-color-scheme: light)' },
     { name: 'theme-color', content: '#070818', media: '(prefers-color-scheme: dark)' },
   ],
-  link: [{ rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap' }],
+  link: [{ rel: 'preload', as: 'font', type: 'font/woff2', href: font, crossorigin: '' }],
   script: [{ innerHTML: nightThemeBoot, tagPosition: 'head' }],
 })
 
