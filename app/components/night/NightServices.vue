@@ -11,7 +11,7 @@ const s = site.services
         <p class="t-lead text-ink-2">{{ s.lead }}</p>
       </div>
       <ul>
-        <li v-for="i in s.items" :key="i.title" class="cols rv gap-y-2! border-t border-fog py-[clamp(18px,3vh,28px)]">
+        <li v-for="i in s.items" :key="i.title" class="cols service rv gap-y-2! border-t border-fog py-[clamp(18px,3vh,28px)]">
           <h3 class="text-[clamp(1.625rem,2.9vw,2.5rem)]">{{ i.title }}</h3>
           <p class="text-[1.0625rem] leading-normal text-ink-2">{{ i.description }}</p>
         </li>
