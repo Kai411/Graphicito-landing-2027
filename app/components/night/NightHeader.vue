@@ -10,7 +10,7 @@ onBeforeUnmount(() => removeEventListener('scroll', onScroll))
 
 <template>
   <header
-    class="fixed inset-x-0 top-0 z-30 border-b pt-[env(safe-area-inset-top,0px)] text-ink max-md:border-fog max-md:bg-paper"
+    class="fixed inset-x-0 top-0 z-30 border-b pt-[env(safe-area-inset-top,0px)] text-ink"
     :class="solid ? 'border-fog bg-paper' : 'border-transparent'"
   >
     <div class="wrap flex h-(--head) items-center gap-7">
