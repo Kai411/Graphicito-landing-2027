@@ -43,7 +43,7 @@
   --hue-2: #7A35D8;
   color-scheme: light;
 }
-/* Bands that stay dark, with light text, in both themes: Services and Contact. */
+/* Bands that stay dark, with light text, in both themes: Services, Contact and the footer's top. */
 :root .night .ultra {
   --ink: #F1F7FA;
   --ink-2: #A9B2D6;
@@ -104,6 +104,34 @@ html:has(.night) body::before { display: none; }
    way of blue, not grey. The wave starts below it, so it keeps its place behind the words. */
 :root[data-night="light"] .night .sea { --via: #2C44E2; padding-top: calc(var(--rise) + 24px); }
 :root[data-night="light"] .night .sea::after { top: 124px; }
+
+/* The opening and the close share the name at the full width of the page and the same curved horizon. */
+.night .name-fit { container-type: inline-size; }
+.night .name { display: block; width: max-content; margin-left: -0.045em; font-size: 23.6cqw; font-weight: 500; line-height: 1; letter-spacing: -0.045em; text-decoration: none; }
+
+/* The opening. .sky is the night with the lit line at its foot, clear below the line. It is drawn once
+   and only moves: up a little for first light, then up and away. The backdrop is the ground below the
+   line; it clears as the line leaves, so the page comes up out of the dark. */
+.night .opening { --r: 185vw; --t: clamp(12px, 1.7vw, 25px); --haze: 62vh; --fall: calc(8vw + 4 * var(--t)); --ink: #EAF4F6; position: fixed; inset: 0; z-index: 35; overflow: clip; color: var(--ink); }
+.night .opening::before { content: ""; position: absolute; inset: 0; background: #070818; }
+.night .opening .sky { position: absolute; inset: 0 0 auto; height: calc(78% + var(--fall)); display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: calc(var(--fall) + 3.4 * var(--t)); animation: night-first-light 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  background: radial-gradient(circle calc(var(--r) + 2.6 * var(--t) + var(--haze)) at 50% calc(100% - var(--fall) + var(--r)), #0A1A5000 calc(var(--r) - 4.00 * var(--t)), #0B1D5A08 calc(var(--r) - 3.60 * var(--t)), #0F25721D calc(var(--r) - 3.20 * var(--t)), #15318F38 calc(var(--r) - 2.80 * var(--t)), #1B3FA855 calc(var(--r) - 2.40 * var(--t)), #2150B770 calc(var(--r) - 2.10 * var(--t)), #2868C691 calc(var(--r) - 1.80 * var(--t)), #3285D3B2 calc(var(--r) - 1.50 * var(--t)), #3FA0DCCC calc(var(--r) - 1.20 * var(--t)), #59B9E1DD calc(var(--r) - 0.95 * var(--t)), #82D6E6EE calc(var(--r) - 0.70 * var(--t)), #A8EDE9FA calc(var(--r) - 0.45 * var(--t)), #B9F7EA calc(var(--r) - 0.20 * var(--t)), #B5F6E9 calc(var(--r) - 0.05 * var(--t)), #AAF5E7 calc(var(--r) + 0.10 * var(--t)), #9CF3E5 calc(var(--r) + 0.25 * var(--t)), #8FF0E4 calc(var(--r) + 0.40 * var(--t)), #7EE7E5 calc(var(--r) + 0.58 * var(--t)), #6BD6E6 calc(var(--r) + 0.75 * var(--t)), #59C4E7 calc(var(--r) + 0.93 * var(--t)), #4FB6E8 calc(var(--r) + 1.10 * var(--t)), #4099E7 calc(var(--r) + 1.38 * var(--t) + 0.010 * var(--haze)), #3681E5 calc(var(--r) + 1.65 * var(--t) + 0.020 * var(--haze)), #2F6EE3 calc(var(--r) + 1.93 * var(--t) + 0.030 * var(--haze)), #2C62E0 calc(var(--r) + 2.20 * var(--t) + 0.040 * var(--haze)), #2851D8 calc(var(--r) + 2.30 * var(--t) + 0.080 * var(--haze)), #2645CE calc(var(--r) + 2.40 * var(--t) + 0.120 * var(--haze)), #243DC3 calc(var(--r) + 2.50 * var(--t) + 0.160 * var(--haze)), #2236B8 calc(var(--r) + 2.60 * var(--t) + 0.200 * var(--haze)), #1E2DA4 calc(var(--r) + 2.60 * var(--t) + 0.275 * var(--haze)), #1A268D calc(var(--r) + 2.60 * var(--t) + 0.350 * var(--haze)), #162178 calc(var(--r) + 2.60 * var(--t) + 0.425 * var(--haze)), #131C66 calc(var(--r) + 2.60 * var(--t) + 0.500 * var(--haze)), #0F154C calc(var(--r) + 2.60 * var(--t) + 0.625 * var(--haze)), #0B0E32 calc(var(--r) + 2.60 * var(--t) + 0.750 * var(--haze)), #080A1F calc(var(--r) + 2.60 * var(--t) + 0.875 * var(--haze)), #070818 calc(var(--r) + 2.60 * var(--t) + 1.000 * var(--haze))); }
+.night .opening.lifting { pointer-events: none; }
+.night .opening.lifting .sky { animation: night-lift 0.9s cubic-bezier(0.6, 0, 0.3, 1) both; }
+.night .opening.lifting::before { animation: night-clear 0.6s ease-in-out both; }
+:root[data-night-seen] .night .opening { display: none; }
+@keyframes night-first-light { from { transform: translateY(34%); } }
+@keyframes night-lift { to { transform: translateY(-101%); } }
+@keyframes night-clear { to { opacity: 0; } }
+
+/* The close: night above, full daylight at the last line of the page. The light clears to nothing before
+   the footer's top edge, so it meets Contact without a seam. */
+:root .night .daybreak { --r: 185vw; --haze: 100cqh; position: relative; display: flex; min-height: clamp(460px, 92svh, 940px); overflow: clip; background: #070818; padding-bottom: calc(clamp(16px, 4vh, 44px) + env(safe-area-inset-bottom, 0px)); }
+.night .daybreak .day { position: absolute; inset: 0; container-type: size; }
+.night .daybreak .day::before { content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle calc(var(--r) + var(--haze)) at 50% calc(100% + var(--r)), #E9FBF6 calc(var(--r)), #E7FBF5 calc(var(--r) + 0.024 * var(--haze)), #E2FAF4 calc(var(--r) + 0.048 * var(--haze)), #DCF8F2 calc(var(--r) + 0.072 * var(--haze)), #D4F7F1 calc(var(--r) + 0.096 * var(--haze)), #CDF5F0 calc(var(--r) + 0.120 * var(--haze)), #C2F2F0 calc(var(--r) + 0.156 * var(--haze)), #B6EEF1 calc(var(--r) + 0.192 * var(--haze)), #A9E9F1 calc(var(--r) + 0.228 * var(--haze)), #9BE4F2 calc(var(--r) + 0.264 * var(--haze)), #8FDDF2 calc(var(--r) + 0.300 * var(--haze)), #85D5F2 calc(var(--r) + 0.332 * var(--haze)), #7ACAF3 calc(var(--r) + 0.364 * var(--haze)), #70BCF3 calc(var(--r) + 0.396 * var(--haze)), #66AEF4 calc(var(--r) + 0.428 * var(--haze)), #5C9FF4 calc(var(--r) + 0.460 * var(--haze)), #528EF3 calc(var(--r) + 0.492 * var(--haze)), #4779F1 calc(var(--r) + 0.524 * var(--haze)), #3C64ED calc(var(--r) + 0.556 * var(--haze)), #3351E8 calc(var(--r) + 0.588 * var(--haze)), #2C44E2 calc(var(--r) + 0.620 * var(--haze)), #263AD5FC calc(var(--r) + 0.656 * var(--haze)), #2032BEF5 calc(var(--r) + 0.692 * var(--haze)), #1C2BA2E9 calc(var(--r) + 0.728 * var(--haze)), #172586DB calc(var(--r) + 0.764 * var(--haze)), #14206FCC calc(var(--r) + 0.800 * var(--haze)), #101A59AC calc(var(--r) + 0.840 * var(--haze)), #0D134178 calc(var(--r) + 0.880 * var(--haze)), #0A0E2D3F calc(var(--r) + 0.920 * var(--haze)), #080A1E12 calc(var(--r) + 0.960 * var(--haze)), #07081800 calc(var(--r) + 1.000 * var(--haze))); }
+.night .daybreak .name { color: #070818; }
+.night .daybreak .name:focus-visible { outline-color: #070818; }
 
 /* The machines' picture has no frame on the dark page: its glow fades out on all four sides. */
 :root:not([data-night="light"]) .night .stack { mask:
@@ -234,6 +262,7 @@ html:has(.night) body::before { display: none; }
 .night .copy button:hover { background: var(--ink); color: var(--paper); }
 
 @media (prefers-reduced-motion: reduce) {
+  .night .opening { display: none; }
   .night :is(.lights, .drift, .drift.deep) { animation: none; }
   .night .drift { opacity: 0; }
   .night .room .hue { transition: none; }
