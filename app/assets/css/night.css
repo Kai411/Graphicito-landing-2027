@@ -92,6 +92,18 @@ html:has(.night) body::before { display: none; }
     radial-gradient(ellipse 120% 180px at 60% 140px, var(--glow)) var(--paper); }
 }
 
+/* Services: name, picture, description on the three page columns. The glow behind each object is the
+   band's own gradient and fades out inside the row, so no row has an edge of its own. */
+.night .service { display: grid; row-gap: 8px; padding-block: 28px 20px; }
+.night .service .lit { position: relative; margin-top: 12px; }
+.night .service .lit::before { content: ""; position: absolute; inset: -6% -14%; background: radial-gradient(closest-side, #58C4EE, #3A7CE6 38%, color-mix(in srgb, #2F5FE2 40%, transparent) 70%, transparent); }
+.night .service img { position: relative; display: block; width: 100%; max-width: 26rem; height: auto; margin-inline: auto; }
+@media (min-width: 48rem) {
+  .night .service { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; align-items: center; padding-block: 20px; }
+  .night .service .lit { grid-area: 1 / 2; margin: 0; }
+  .night .service p { grid-area: 1 / 3; }
+}
+
 /* Film grain: one still tile over the whole view. It never animates, so scrolling stays cheap. */
 .night .grain {
   position: fixed; inset: 0; z-index: 40; pointer-events: none;
