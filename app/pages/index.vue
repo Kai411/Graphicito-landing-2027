@@ -4,6 +4,15 @@
  * smooth-scroll on desktop, and keep in-page links on the same eased scroll. Scrolling is free: pinned
  * screens scrub with the scroll but nothing snaps. Touch devices use native scrolling.
  */
+// Only this page uses these fonts, so they load here rather than for every page in nuxt.config.
+useHead({
+  link: [
+    { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+    { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+    { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;500&display=swap' },
+  ],
+})
+
 const { $gsap, $ScrollTrigger } = useNuxtApp()
 const cleanups: Array<() => void> = []
 onMounted(() => {
