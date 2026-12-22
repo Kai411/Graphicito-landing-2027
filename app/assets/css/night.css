@@ -104,38 +104,8 @@ html:has(.night) body::before { display: none; }
     radial-gradient(ellipse 120% 180px at 60% 140px, var(--glow)) var(--paper); }
 }
 
-/* Services: name, picture, description on the three page columns. The glow behind each object is the
-   band's own gradient and fades out inside the row, so no row has an edge of its own. */
-.night .service { display: grid; row-gap: 8px; padding-block: 28px 20px; }
-.night .lit { position: relative; }
-.night .service .lit { margin-top: 12px; }
-.night .lit::before { content: ""; position: absolute; inset: -6% -14%; background: radial-gradient(closest-side, #58C4EE, #3A7CE6 38%, color-mix(in srgb, #2F5FE2 40%, transparent) 70%, transparent); }
-.night .service img { position: relative; display: block; width: 100%; max-width: 26rem; height: auto; margin-inline: auto; }
-@media (min-width: 48rem) {
-  .night .service { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; padding-block: 20px; }
-  /* Beside the middle of the picture, capitals level (see .cols). 33.3% is half the picture's height. */
-  .night .service h3 { margin-top: calc(33.3% - 24px - 0.197em); }
-  .night .service .lit { grid-area: 1 / 2; margin: 0; }
-  .night .service p { grid-area: 1 / 3; margin-top: calc(33.3% - 24px - 0.397em); }
-}
-
-/* Builduo: the same glow, wider, behind the tables and the tea. The steam rises from the cup. */
-.night .tea::before { inset: -14% -4%; background: radial-gradient(closest-side, #3E78EC, #2F43D8 42%, color-mix(in srgb, #2A1FC2 48%, transparent) 70%, transparent); }
-:root[data-night="light"] .night .tea::before { background: radial-gradient(closest-side, #A9DCF8, #BCC8FB 46%, color-mix(in srgb, #D5DAFD 55%, transparent) 72%, transparent); }
-.night .tea img { position: relative; display: block; width: 100%; height: auto; }
-.night .steam { position: absolute; left: 67%; top: 34%; width: 3.2%; height: 20%; border-radius: 50%; background: linear-gradient(to top, transparent, #EAF4F6 45%, transparent); filter: blur(7px); opacity: 0; animation: night-steam 5s linear infinite; }
-.night .steam + .steam { left: 72.5%; top: 31%; animation-delay: -2.5s; }
-@keyframes night-steam { from { opacity: 0; transform: translateY(22%) skewX(8deg); } 40% { opacity: 0.6; } to { opacity: 0; transform: translateY(-55%) skewX(-12deg); } }
-
-/* Contact: two messages hover over the glow, in the third column beside the title. */
-.night .message { position: relative; display: block; width: 100%; height: auto; animation: night-hover 6s ease-in-out infinite alternate; }
-@media (min-width: 48rem) {
-  .night .closing { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; }
-  .night .closing > :first-child { grid-column: span 2; }
-  .night .closing > :last-child { grid-area: 2 / 1 / auto / span 2; }
-  .night .message { grid-area: 1 / 3 / span 2 / auto; align-self: center; width: 112%; max-width: none; margin-left: -6%; }
-}
-@media (max-width: 47.99rem) { .night .closing { position: relative; } .night .message { position: absolute; bottom: calc(100% + 12px); left: 50%; width: min(78%, 22rem); margin-left: max(-39%, -11rem); } }
+/* Service rows: the name is larger than its description, so its own margin levels their capitals (see .cols). */
+@media (min-width: 48rem) { .night .service > :nth-child(2) { margin-top: calc(0.197 * clamp(1.625rem, 2.9vw, 2.5rem) - 0.397 * 1.0625rem); } }
 
 /* Film grain: one still tile over the whole view. It never animates, so scrolling stays cheap. */
 .night .grain {
@@ -231,7 +201,7 @@ html:has(.night) body::before { display: none; }
 .night .copy button:hover { background: var(--ink); color: var(--paper); }
 
 @media (prefers-reduced-motion: reduce) {
-  .night :is(.lights, .drift, .device img, .steam, .message) { animation: none; }
+  .night :is(.lights, .drift, .device img) { animation: none; }
   .night .drift { opacity: 0; }
   .night .room .hue { transition: none; }
   .night .room :is(.still, .page, button) { transition: none; }

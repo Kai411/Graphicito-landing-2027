@@ -13,18 +13,12 @@ const b = site.builduo
           <NightButton :href="b.cta.href" variant="ghost" external>{{ b.cta.label }}</NightButton>
         </div>
       </div>
-      <div class="mt-[clamp(24px,5vh,56px)] grid items-center gap-6 md:grid-cols-3">
-        <div class="lit tea rv md:col-span-2">
-          <img :src="asset('/images/night/tea.webp')" alt="Two linked data tables beside a cup of tea" width="1200" height="700" loading="lazy" decoding="async">
-          <i class="steam" /><i class="steam" />
+      <dl class="figures rv mt-[clamp(48px,9vh,88px)] grid grid-cols-3 gap-6 max-md:grid-cols-1 max-md:gap-0" :aria-label="b.statsLabel">
+        <div v-for="st in b.stats" :key="st.label" class="flex flex-col-reverse justify-end gap-2 border-t border-fog pt-5 max-md:flex-row-reverse max-md:items-baseline max-md:justify-between max-md:py-4">
+          <dt class="text-base text-ink-2 max-md:text-end">{{ st.label }}</dt>
+          <dd class="text-[clamp(3.25rem,7.4vw,6.5rem)] -ml-[0.04em] leading-none font-medium tracking-[-0.045em] tabular-nums">{{ st.value }}{{ st.suffix }}</dd>
         </div>
-        <dl class="figures rv" :aria-label="b.statsLabel">
-          <div v-for="st in b.stats" :key="st.label" class="flex flex-col-reverse gap-2 border-t border-fog py-5 max-md:flex-row-reverse max-md:items-baseline max-md:justify-between max-md:py-4">
-            <dt class="text-base text-ink-2 max-md:text-end">{{ st.label }}</dt>
-            <dd class="text-[clamp(3.25rem,min(6.4vw,11vh),5.75rem)] -ml-[0.04em] leading-none font-medium tracking-[-0.045em] tabular-nums">{{ st.value }}{{ st.suffix }}</dd>
-          </div>
-        </dl>
-      </div>
+      </dl>
     </div>
   </section>
 </template>
