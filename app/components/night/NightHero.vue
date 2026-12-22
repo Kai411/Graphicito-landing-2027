@@ -21,7 +21,7 @@ const clients = h.clients
 
 <template>
   <section id="hero" aria-labelledby="n-hero" class="relative overflow-clip">
-    <div class="relative flex min-h-[min(100svh,1100px)] items-end overflow-clip stacked:overflow-visible pt-[calc(var(--head)+32px)] pb-[clamp(36px,6vh,64px)] stacked:min-h-svh stacked:flex-col stacked:items-stretch stacked:pt-(--head) stacked:pb-8">
+    <div class="relative flex min-h-[min(100svh,1100px)] items-end overflow-clip stacked:overflow-visible pt-[calc(var(--head)+32px)] pb-[clamp(36px,6vh,64px)] stacked:min-h-svh stacked:flex-col stacked:items-stretch stacked:pt-(--head) stacked:pb-12 stacked:short:pb-8">
       <div class="absolute inset-0 stacked:relative stacked:inset-auto stacked:min-h-[150px] stacked:w-full stacked:flex-1">
         <!-- Its own box: Chrome reads container heights as 0 on a flex item that grows. -->
         <div class="hero-pic absolute inset-0">
