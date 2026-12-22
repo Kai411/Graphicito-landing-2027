@@ -2,10 +2,10 @@
 import { site } from '~/data/site'
 
 /**
- * Client work on three screens in front of the glow. The picture is in layers so the glow can
- * move: the room, two wandering lights, then one cut-out per device. The devices stand still on the floor. Wide
- * layouts set the text over the dark left side; phones put the devices above the text and run the floor on
- * under it, down to the client names.
+ * Client work on three screens in front of the glow. The picture is in layers so the glow can move:
+ * the room, two wandering lights, then one cut-out per device. The devices stand still on the floor.
+ * Wide layouts set the text over the dark left side. Phones put the devices above the text and run
+ * the floor on under it, down to the client names.
  */
 const h = site.hero
 const { isLight } = useNightTheme()
