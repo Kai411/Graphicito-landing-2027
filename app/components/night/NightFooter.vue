@@ -10,9 +10,11 @@ const el = ref<HTMLElement | null>(null)
 const day = ref<HTMLElement | null>(null)
 let tween: gsap.core.Tween | undefined
 onMounted(() => {
-  if (prefersReducedMotion()) return
-  // Done 100px before the end, so a phone's collapsing address bar can't leave it short of full light.
-  tween = $gsap.fromTo(day.value, { yPercent: 70 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: el.value, start: 'top 80%', end: 'bottom bottom+=100', scrub: true } })
+  // Browsers with scroll timelines run this in CSS (.day in night.css), in step with the finger.
+  if (prefersReducedMotion() || CSS.supports('animation-timeline: view()')) return
+  // The rest get the same rise, trailing the scroll a little so uneven scroll events don't show. Done
+  // 100px before the end, so a phone's collapsing address bar can't leave it short of full light.
+  tween = $gsap.fromTo(day.value, { yPercent: 60 }, { yPercent: 0, ease: 'sine.inOut', force3D: true, scrollTrigger: { trigger: el.value, start: 'top bottom', end: 'bottom bottom+=100', scrub: 0.4 } })
 })
 onBeforeUnmount(() => { tween?.scrollTrigger?.kill(); tween?.kill() })
 </script>
