@@ -64,6 +64,15 @@
 .n2 .row { align-items: center; padding: clamp(14px, 2.4svh, 24px) 0; }
 .n2 .row h3 { grid-column: span 2; margin-left: -0.04em; font-size: clamp(40px, min(7.6vw, 14svh), 124px); letter-spacing: -0.05em; color: #8F9BF2; transition: color 0.4s ease-out, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
 .n2 .row.on h3 { color: #fff; transform: translateX(0.22em); }
+.n2 .row .no { display: none; }
+/* With a mouse, the lit name moves over further and its number shows in the space it leaves. */
+@media (hover: hover) and (pointer: fine) and (min-width: 64rem) {
+  .n2 .row { --name: clamp(40px, min(7.6vw, 14svh), 124px); }
+  .n2 .row h3 { position: relative; }
+  .n2 .row.on h3 { transform: translateX(0.38em); }
+  .n2 .row .no { display: block; position: absolute; left: calc(var(--name) * -0.34); top: calc(var(--name) * 0.14); font-size: max(14px, calc(var(--name) * 0.16)); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--brand); opacity: 0; transition: opacity 0.4s ease-out; }
+  .n2 .row.on .no { opacity: 1; }
+}
 .n2 .beam { --w: 46%; position: absolute; left: calc(var(--pad) * -1); right: calc(var(--pad) * -1); top: -70px; height: 140px; pointer-events: none; transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
   background: radial-gradient(ellipse var(--w) 1.6px at 40% 50%, #E6FFFA, #D2FFF6F0 20%, #A6F7E8B8 45%, #7CF2E060 70%, #7CF2E018 88%, #7CF2E000), radial-gradient(ellipse var(--w) 50% at 40% 50%, #7CF2E058, #7CF2E04A 12%, #73E0E236 28%, #66BFE622 46%, #5A98EA12 64%, #4E70EC06 82%, #4E70EC00); }
 
