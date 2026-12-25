@@ -44,7 +44,7 @@ export const site = {
       { name: 'Boon Siew Honda', kind: 'web', image: '/images/work/honda.webp', focus: '50% 0%' },
       { name: 'Maybank', kind: 'web', image: '/images/work/maybank.webp', focus: '50% 0%' },
       { name: 'Netflix', kind: 'web', image: '/images/work/netflix.webp', focus: '50% 0%' },
-      { name: 'Yes', kind: 'app', image: '/images/work/yes.webp', focus: '50% 15%' },
+      { name: 'Yes', kind: 'web', image: '/images/work/yes.webp', focus: '50% 15%' },
     ] as Project[],
   },
   services: {

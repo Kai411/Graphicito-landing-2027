@@ -31,6 +31,7 @@ const pic = (name: string) => asset(`/images/night-2/${name}.webp`)
         <div class="parts">
           <div v-if="c.problem"><h3>The problem</h3><p>{{ c.problem }}</p></div>
           <div><h3>What we built</h3><p>{{ c.built }}</p></div>
+          <div v-if="c.systems"><h3>The systems</h3><ul><li v-for="s in c.systems" :key="s">{{ s }}</li></ul></div>
           <div v-if="c.outcome"><h3>What changed</h3><p>{{ c.outcome }}</p></div>
         </div>
         <div class="page"><img :src="pic(`${c.id}-detail`)" :alt="`Another part of the ${c.name} project`"></div>

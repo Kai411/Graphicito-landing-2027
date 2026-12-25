@@ -128,7 +128,8 @@
 .n2 .chero { position: relative; height: 100svh; min-height: 560px; overflow: clip; }
 .n2 .shot { position: absolute; right: var(--pad); bottom: 0; height: min(80svh, calc(52vw / var(--ratio))); aspect-ratio: var(--ratio); transform-origin: 0 0; overflow: hidden; border-radius: clamp(12px, 1.6vw, 24px) clamp(12px, 1.6vw, 24px) 0 0; cursor: pointer; }
 .n2 :is(.shot, .page) img { display: block; width: 100%; height: auto; }
-.n2 .cname { position: absolute; left: var(--pad); bottom: clamp(120px, 19svh, 190px); max-width: min(4.6em, calc(96vw - var(--pad) * 2 - min(52vw, 80svh * var(--ratio)))); margin-left: -0.04em; transform-origin: 0 0; font-size: clamp(56px, min(9vw, 17svh), 168px); letter-spacing: -0.05em; line-height: 0.9; }
+/* The longest word ("McDonald’s") has to fit beside the picture, or it would break in the middle. */
+.n2 .cname { position: absolute; left: var(--pad); bottom: clamp(120px, 19svh, 190px); --room: calc(96vw - var(--pad) * 2 - min(52vw, 80svh * var(--ratio))); max-width: min(5.3em, var(--room)); margin-left: -0.04em; transform-origin: 0 0; font-size: min(clamp(56px, min(9vw, 17svh), 168px), var(--room) / 5.3); letter-spacing: -0.05em; line-height: 0.9; }
 .n2 .csub { position: absolute; left: var(--pad); bottom: clamp(36px, 6svh, 60px); }
 .n2 .result { padding: clamp(90px, 17svh, 180px) var(--pad) 0; align-items: end; }
 .n2 .result b { grid-column: span 2; margin-left: -0.05em; font-size: min(31vw, 64svh); font-weight: 500; line-height: 0.74; letter-spacing: -0.08em; }
