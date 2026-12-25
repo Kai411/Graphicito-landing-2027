@@ -17,7 +17,7 @@ onBeforeUnmount(() => removeEventListener('scroll', onScroll))
     <!-- The short transition smooths out jumps, such as the Home key or a coarse mouse wheel. -->
     <div class="absolute inset-0 border-b border-fog bg-paper transition-opacity duration-200 ease-out" :style="{ opacity: fill }" aria-hidden="true" />
     <div class="wrap relative flex h-(--head) items-center gap-7">
-      <a href="#hero" class="mr-auto py-2 text-[1.3125rem] font-medium tracking-[-0.03em] no-underline">{{ site.name }}</a>
+      <a href="#hero" class="mr-auto flex items-center gap-2.5 py-2 text-[1.3125rem] font-semibold tracking-[-0.03em] no-underline"><LogoMark class="size-[30px] flex-none text-brand" />{{ site.name }}</a>
       <nav aria-label="Main" class="flex gap-7 text-[0.9375rem] max-md:hidden">
         <a v-for="item in site.nav" :key="item.href" :href="item.href" class="py-3 no-underline hover:underline">{{ item.label }}</a>
       </nav>

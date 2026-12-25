@@ -22,7 +22,7 @@ Netlify builds from `netlify.toml`: `npm run generate`, publishing `dist` on Nod
 | Folder | Components |
 | --- | --- |
 | `layout/` | `LoadingScreen` (waits for fonts, portfolio images and the first 3D frame; real progress), `SiteHeader`, `ThemeToggle` (light/dark switch with dithered pixel icons from `utils/pixelIcons.ts`), `SiteFooter` |
-| `ui/` | `ContactForm` (used by all three designs), `ScreenSection` (full-screen snap section, `ground` for solid red/dark screens), `LiquidGlass`, `BaseButton`, `CopyEmail`, `StatCounter`, `TerminalLog` |
+| `ui/` | `LogoMark` (the mark, in the text colour), `ContactForm` (used by all three designs), `ScreenSection` (full-screen snap section, `ground` for solid red/dark screens), `LiquidGlass`, `BaseButton`, `CopyEmail`, `StatCounter`, `TerminalLog` |
 | `stage/` | `DitherStage`, the fixed WebGL scene (raymarched device stack, real shading plus ordered dither) |
 | `work/` | `ProjectCard`, `DitherImage` |
 | `sections/` | `HeroSection`, `WorkSection` (pinned 3D deck), `ServicesSection`, `InfraSection`, `BuilduoSection`, `ContactSection` |

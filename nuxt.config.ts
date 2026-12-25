@@ -30,6 +30,11 @@ export default defineNuxtConfig({
         { name: 'theme-color', content: '#EBEAE7', media: '(prefers-color-scheme: light)' },
         { name: 'theme-color', content: '#110D0E', media: '(prefers-color-scheme: dark)' },
       ],
+      link: [
+        { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
+        { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml', sizes: 'any' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      ],
       script: [{ innerHTML: themeBoot, tagPosition: 'head' }],
     },
   },
