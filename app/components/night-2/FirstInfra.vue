@@ -16,16 +16,17 @@ const s = site.infra
         <p>{{ c.body }}</p>
       </div>
     </div>
-    <canvas aria-hidden="true" />
-    <canvas class="wires" aria-hidden="true" />
-    <div class="spots">
-      <button v-for="(v, i) in SERVERS" :key="v.name" type="button" class="spot" data-cur="cut" :aria-label="`Take ${v.name} down`" @click="$emit('cut', i)"><span>{{ v.name }}</span></button>
+    <div class="sky">
+      <div class="globe">
+        <canvas aria-hidden="true" />
+        <canvas aria-hidden="true" />
+        <button v-for="(v, i) in SERVERS" :key="v.name" type="button" class="spot" data-cur="cut" :aria-label="`Take ${v.name} down`" @click="$emit('cut', i)"><span>{{ v.name }}</span></button>
+      </div>
     </div>
-    <div class="sky" aria-hidden="true" />
     <div class="run">
       <p id="f-log" class="ilabel">Example deployment, simulated</p>
       <ol class="log" aria-labelledby="f-log">
-        <li v-for="p in s.pipeline" :key="p.label" class="step"><strong>{{ p.label }}</strong><span class="det">{{ p.detail }}</span><i aria-hidden="true" /></li>
+        <li v-for="p in s.pipeline" :key="p.label" class="step"><strong>{{ p.label }}</strong><span class="det" :data-done="p.detail">{{ p.detail }}</span><i aria-hidden="true" /></li>
       </ol>
       <p class="tell" role="status" />
       <button type="button" class="btn line again" @click="$emit('again')">Deploy again</button>

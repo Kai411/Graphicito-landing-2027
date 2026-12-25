@@ -12,7 +12,7 @@
 .n2 .thirds > h2 { grid-column: span 2; max-width: 13em; }
 
 .n2 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; border-radius: 4px; font-size: 16px; line-height: 1.2; font-weight: 600; white-space: nowrap; transition: transform 0.2s ease-out; }
-.n2 .btn:hover { transform: translateY(-2px); }
+@media (hover: hover) { .n2 .btn:hover { transform: translateY(-2px); } }
 .n2 .btn:active { transform: none; }
 .n2 .solid { background: var(--brand); color: var(--on-brand); }
 .n2 .line { box-shadow: inset 0 0 0 1.5px currentColor; }
@@ -25,7 +25,7 @@
 .n2 .bar .logo { margin-right: auto; padding: 12px 0; font-size: 21px; font-weight: 500; letter-spacing: -0.03em; }
 .n2 .bar nav { display: flex; gap: 28px; }
 .n2 .bar nav a { padding: 14px 0; }
-.n2 .bar nav a:hover { text-decoration: underline; }
+@media (hover: hover) { .n2 .bar nav a:hover { text-decoration: underline; } }
 
 /* Opening, hero and Work: one pinned view. svh keeps it still while a phone's address bar comes and goes. */
 .n2 .shore { position: relative; height: calc(var(--len) * 100svh); }
@@ -52,7 +52,7 @@
 .n2 .cap .fact b { font-size: clamp(40px, min(5.6vw, 9.6svh), 96px); font-weight: 500; letter-spacing: -0.05em; line-height: 0.98; }
 .n2 .cap .fact span { max-width: 9em; font-size: 15px; line-height: 1.35; color: #D5DCEE; }
 /* Until the script starts the opening, there is only night. Not on repeat visits, nor with reduced motion. */
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (min-width: 48rem) and (hover: hover), (prefers-reduced-motion: no-preference) and (min-width: 48rem) and (pointer: fine) {
   :root:not([data-first-seen]) .n2:not(.live) :is(.bar, .head, .herofoot) { visibility: hidden; }
 }
 
@@ -73,8 +73,8 @@
   .n2 .row .no { display: block; position: absolute; left: calc(var(--name) * -0.34); top: calc(var(--name) * 0.14); font-size: max(14px, calc(var(--name) * 0.16)); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--brand); opacity: 0; transition: opacity 0.4s ease-out; }
   .n2 .row.on .no { opacity: 1; }
 }
-.n2 .beam { --w: 46%; position: absolute; left: calc(var(--pad) * -1); right: calc(var(--pad) * -1); top: -70px; height: 140px; pointer-events: none; transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-  background: radial-gradient(ellipse var(--w) 1.6px at 40% 50%, #E6FFFA, #D2FFF6F0 20%, #A6F7E8B8 45%, #7CF2E060 70%, #7CF2E018 88%, #7CF2E000), radial-gradient(ellipse var(--w) 50% at 40% 50%, #7CF2E058, #7CF2E04A 12%, #73E0E236 28%, #66BFE622 46%, #5A98EA12 64%, #4E70EC06 82%, #4E70EC00); }
+.n2 .beam { position: absolute; left: calc(var(--pad) * -1); right: calc(var(--pad) * -1); top: -70px; height: 140px; pointer-events: none; transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  background: radial-gradient(ellipse 46% 1.6px at 40% 50%, #E6FFFA, #D2FFF6F0 20%, #A6F7E8B8 45%, #7CF2E060 70%, #7CF2E018 88%, #7CF2E000), radial-gradient(ellipse 46% 50% at 40% 50%, #7CF2E058, #7CF2E04A 12%, #73E0E236 28%, #66BFE622 46%, #5A98EA12 64%, #4E70EC06 82%, #4E70EC00); }
 
 /* Infrastructure: the planet fills the section, and the words and the log stand in front of it. */
 .n2 .infra { position: relative; display: flex; flex-direction: column; min-height: max(134svh, 880px); padding: 0 0 clamp(80px, 12svh, 120px); overflow: clip; }
@@ -96,8 +96,7 @@
 .n2 .tell { max-width: 19em; min-height: 2.7em; margin: 26px 0 20px; font-size: 21px; line-height: 1.35; letter-spacing: -0.01em; }
 .n2 .again { pointer-events: auto; transition: opacity 0.4s, transform 0.2s ease-out; }
 .n2 .again[data-off] { opacity: 0.35; }
-.n2 .spots { position: absolute; inset: 0; }
-.n2 :is(.wires, .spots) { pointer-events: none; }
+.n2 .globe { position: absolute; inset: 0; pointer-events: none; }
 .n2 .spot { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%; pointer-events: auto; visibility: hidden; }
 .n2 .spot > span { position: absolute; left: 42px; top: 13px; white-space: nowrap; font-size: 15px; line-height: 22px; color: #D5E6FF; text-shadow: 0 0 10px #070818, 0 0 4px #070818; transition: color 0.3s; }
 .n2 .spot[data-down] > span { color: #FFB08C; }
@@ -181,11 +180,11 @@
   .n2 .cap .fact span { font-size: 14px; }
   .n2 .row { gap: 10px; padding: 18px 0; }
   .n2 .row h3 { font-size: 10.9vw; }
-  .n2 .beam { --w: 60%; }
   .n2 .infra { min-height: 0; }
   .n2 .itop { grid-template-columns: minmax(0, 1fr); gap: 26px; margin-bottom: 56px; }
   .n2 .itop h3 { margin-top: 0; font-size: 22px; }
-  .n2 .sky { flex: none; height: 112vw; }
+  .n2 .sky { flex: none; position: relative; height: 112vw; }
+  .n2 .globe { inset: -140px 0 -60px; } /* the planet and its glow, no more */
   .n2 .run { width: 100%; display: flex; flex-direction: column; align-items: flex-start; }
   .n2 .log { width: 100%; }
   .n2 .again { margin-top: 28px; }
@@ -210,3 +209,37 @@
   .n2 .told { padding-top: 40px; }
   .n2 .told .parts { position: static; }
 }
+
+/* Touch screens and narrow windows (the same query is in utils/first-light/pose.ts). There is no hover here, so
+   no cursor, lit row or light trails, and no canvas in the hero: the light is painted once, as gradients, and
+   the scroll only moves layers and fades them. See utils/first-light/lite.ts. */
+.n2 :is(.back, .front) { display: none; }
+@media (max-width: 47.99rem), (hover: none) and (pointer: coarse) {
+  .n2 :is(.light, .count, .cur, .beam) { display: none; }
+  .n2 .row h3 { color: var(--ink); }
+  .n2 .row { border-top: 1px solid var(--fog); }
+  /* --line: the horizon in the hero. --r: the radius of its curve. Both match lines() in pose.ts. */
+  .n2 .pin { --line: 61.5svh; --r: 500svh; background: var(--ground); }
+  .n2 :is(.back, .front) { display: block; position: absolute; inset: 0; pointer-events: none; will-change: transform; }
+  .n2 .arc { position: absolute; inset: -10svh 0 calc(90svh - var(--line)); background: radial-gradient(circle calc(var(--r) + 72.7svh) at 50% calc(10svh + var(--line) + var(--r)), #B9F7EA calc(var(--r) + 0.00svh), #8FF0E4 calc(var(--r) + 1.17svh), #6BD6E6 calc(var(--r) + 2.20svh), #4FB6E8 calc(var(--r) + 3.55svh), #3681E5 calc(var(--r) + 6.13svh), #2C62E0 calc(var(--r) + 9.05svh), #2645CE calc(var(--r) + 14.83svh), #2236B8 calc(var(--r) + 20.62svh), #1A268D calc(var(--r) + 30.37svh), #131C66 calc(var(--r) + 40.12svh), #0F154C calc(var(--r) + 48.24svh), #0B0E32 calc(var(--r) + 56.37svh), #080A1F calc(var(--r) + 64.49svh), #070818 calc(var(--r) + 72.62svh)); }
+  .n2 .ground { position: absolute; inset: var(--line) 0 -10svh; background: radial-gradient(circle calc(var(--r) + 1px) at 50% var(--r), #070818 calc(var(--r) - 11.13svh), #070818 calc(var(--r) - 10.67svh), #070819 calc(var(--r) - 10.21svh), #07091A calc(var(--r) - 9.74svh), #08091C calc(var(--r) - 9.28svh), #080B20 calc(var(--r) - 8.81svh), #080C24 calc(var(--r) - 8.35svh), #090E2A calc(var(--r) - 7.89svh), #0A1031 calc(var(--r) - 7.42svh), #0B1339 calc(var(--r) - 6.96svh), #0C1641 calc(var(--r) - 6.49svh), #0D194A calc(var(--r) - 6.03svh), #102055 calc(var(--r) - 5.57svh), #172C63 calc(var(--r) - 5.10svh), #233F74 calc(var(--r) - 4.64svh), #315688 calc(var(--r) - 4.18svh), #42729C calc(var(--r) - 3.71svh), #558EB1 calc(var(--r) - 3.25svh), #66AAC4 calc(var(--r) - 2.78svh), #74C0D4 calc(var(--r) - 2.32svh), #81D0DE calc(var(--r) - 1.86svh), #91DDE4 calc(var(--r) - 1.39svh), #A3EAE7 calc(var(--r) - 0.93svh), #B3F3E9 calc(var(--r) - 0.46svh), #B9F7EA calc(var(--r) - 0.00svh), transparent calc(var(--r) + 0.7px)); }
+  .n2 .room-light, .n2 .floor { position: absolute; opacity: 0; will-change: opacity; }
+  .n2 .room-light { inset: -10svh 0 calc(100svh - var(--line)); }
+  .n2 .floor { inset: var(--line) 0 -10svh; }
+  .n2 .mirrors { position: absolute; inset: var(--line) 0 -10svh; overflow: clip; }
+  .n2 .mirror { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 50% 0; opacity: 0; will-change: transform, opacity; }
+  .n2 .workhead { visibility: visible; opacity: 0; }
+  .n2 .cap { visibility: visible; opacity: 0; will-change: transform, opacity; }
+  .n2 .head { will-change: transform; }
+  .n2 .screen img { will-change: opacity; }
+  .n2 .pin.up .screen { visibility: visible; }
+  .n2 .pin:not(.up) .mirrors { visibility: hidden; }
+}
+@media (max-width: 47.99rem) { .n2 .pin { --line: 52svh; --r: 166.67svh; } }
+/* First light: the horizon comes up behind the headline, which is there from the first paint. Once per visit. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-first-seen]) .n2 .arc { animation: first-dawn 1.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  :root:not([data-first-seen]) .n2 .ground { animation: first-ground 1.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+@keyframes first-dawn { from { opacity: 0.25; transform: translateY(12svh); } }
+@keyframes first-ground { from { transform: translateY(12svh); } }
