@@ -31,6 +31,8 @@ export const stage = {
   /** Infrastructure's deploy run: how far the stack has opened and turned. */
   inf: { rot: 0, ex: 0 },
   intro: { off: 2.6 },
+  /** Set while something covers the page, such as the contact drawer: the scene keeps its last picture. */
+  held: false,
   glass: [] as GlassEntry[],
   deck: { trigger: null as null | { start: number; end: number }, count: 0 },
   /** Other pinned, stepped screens by section id, for jumping to a step. */
