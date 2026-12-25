@@ -87,7 +87,18 @@ export const site = {
   contact: {
     title: 'Tell us what you’re building.',
     lead: 'Send us a brief and we’ll reply within two business days with a free proposal.',
-    cta: { label: 'Start a project' },
+    form: {
+      name: { label: 'Name', error: 'Enter your name' },
+      email: { label: 'Email', error: 'Enter a valid email' },
+      message: { label: 'What are you building?', error: 'Tell us a little about it' },
+      send: 'Send brief',
+      sending: 'Sending…',
+      failed: 'Your brief didn’t send. Nothing you wrote is lost:',
+      failedLink: 'email it to us instead',
+      sentTitle: 'Thanks, your brief is with us.',
+      sentBody: 'We’ll reply within two business days, to',
+      again: 'Send another',
+    },
   },
   footer: {
     links: [
