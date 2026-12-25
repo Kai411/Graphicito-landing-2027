@@ -129,7 +129,7 @@ onMounted(() => {
   const frame = () => {
     const now = performance.now()
     const dt = Math.min(0.05, (now - last) / 1000); last = now
-    if (document.hidden || covered()) return
+    if (document.hidden || stage.held || covered()) return
     // Adaptive resolution: step down when more than half of the last 90 frames ran slow. Resize
     // before drawing, never after, so the frame that's painted is never a freshly cleared canvas.
     frames++; if (dt > 0.026) slow++

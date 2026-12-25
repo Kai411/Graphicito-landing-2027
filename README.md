@@ -31,7 +31,7 @@ Netlify builds from `netlify.toml`: `npm run generate`, publishing `dist` on Nod
 
 ## Contact form
 
-The "Start a project" button in the Contact section of `/`, `/night` and `/night-2` opens `components/ui/ContactDrawer.vue` (from the right, or from the bottom on phones) with `ContactForm.vue` inside. `useContactDrawer.ts` fetches both only when the button is about to be used. Until then, or if that fails, the button is an email link. The copy is `contact.form` in `data/site.ts`.
+The "Start a project" button in the Contact section of `/`, `/night` and `/night-2` opens `components/ui/ContactDrawer.vue` (from the right, or from the bottom on phones) with `ContactForm.vue` inside. `useContactDrawer.ts` fetches both once the Contact section is near. Until then, or if that fails, the button is an email link. The copy is `contact.form` in `data/site.ts`.
 
 **It is not connected yet.** `utils/sendBrief.ts` is the one place to connect it: resolve when the message has been accepted, throw when it hasn't. Until then `npm run dev` pretends to send, so the sent state can be seen, and a built site always shows the failed state with a link that opens the visitor's own email with the message filled in. Nothing leaves the page.
 
