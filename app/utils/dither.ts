@@ -62,3 +62,18 @@ export function drawCover(canvas: HTMLCanvasElement, img: HTMLImageElement, focu
   const dw = img.naturalWidth * s, dh = img.naturalHeight * s
   ctx.drawImage(img, (w - dw) * fx / 100, (h - dh) * fy / 100, dw, dh)
 }
+
+/** A tile that fades from solid at the bottom to nothing at the top in dithered cells, as a mask image. */
+export function ditherFade(cols: number, rows: number): string {
+  const cell = 8 // drawn at twice its 4px size, so it stays crisp on dense screens
+  const canvas = document.createElement('canvas')
+  canvas.width = cols * cell
+  canvas.height = rows * cell
+  const o = canvas.getContext('2d')!
+  for (let y = 0; y < rows; y++) {
+    const t = (y + 0.5) / rows
+    const dense = t * t * (3 - 2 * t)
+    for (let x = 0; x < cols; x++) if (dense > bayer4(x, y)) o.fillRect(x * cell, y * cell, cell, cell)
+  }
+  return canvas.toDataURL()
+}

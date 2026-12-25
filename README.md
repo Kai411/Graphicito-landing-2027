@@ -22,7 +22,7 @@ Netlify builds from `netlify.toml`: `npm run generate`, publishing `dist` on Nod
 | Folder | Components |
 | --- | --- |
 | `layout/` | `LoadingScreen` (waits for fonts, portfolio images and the first 3D frame; real progress), `SiteHeader`, `ThemeToggle` (light/dark switch with dithered pixel icons from `utils/pixelIcons.ts`), `SiteFooter` |
-| `ui/` | `LogoMark` (the mark, in the text colour), `ContactForm` (used by all three designs), `ScreenSection` (full-screen snap section, `ground` for solid red/dark screens), `LiquidGlass`, `BaseButton`, `CopyEmail`, `StatCounter`, `TerminalLog` |
+| `ui/` | `LogoMark` (the mark, in the text colour), `ContactDrawer` and `ContactForm` (used by all three designs), `ScreenSection` (full-screen snap section, `ground` for solid red/dark screens), `LiquidGlass`, `BaseButton`, `CopyEmail`, `StatCounter`, `TerminalLog` |
 | `stage/` | `DitherStage`, the fixed WebGL scene (raymarched device stack, real shading plus ordered dither) |
 | `work/` | `ProjectCard`, `DitherImage` |
 | `sections/` | `HeroSection`, `WorkSection` (pinned 3D deck), `ServicesSection`, `InfraSection`, `BuilduoSection`, `ContactSection` |
@@ -31,7 +31,7 @@ Netlify builds from `netlify.toml`: `npm run generate`, publishing `dist` on Nod
 
 ## Contact form
 
-`components/ui/ContactForm.vue` is the form in the Contact section of `/`, `/night` and `/night-2`. Its copy is `contact.form` in `data/site.ts`.
+The "Start a project" button in the Contact section of `/`, `/night` and `/night-2` opens `components/ui/ContactDrawer.vue` (from the right, or from the bottom on phones) with `ContactForm.vue` inside. `useContactDrawer.ts` fetches both only when the button is about to be used. Until then, or if that fails, the button is an email link. The copy is `contact.form` in `data/site.ts`.
 
 **It is not connected yet.** `utils/sendBrief.ts` is the one place to connect it: resolve when the message has been accepted, throw when it hasn't. Until then `npm run dev` pretends to send, so the sent state can be seen, and a built site always shows the failed state with a link that opens the visitor's own email with the message filled in. Nothing leaves the page.
 
