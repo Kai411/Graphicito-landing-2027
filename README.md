@@ -44,9 +44,10 @@ A separate design of the same page, kept beside the main one. It shares the copy
 A bolder layout in the look of `/night`, kept beside it for comparison. Dark only, and `noindex` like `/night`.
 
 - `pages/night-2.vue` and `components/night-2/` are plain HTML. Colours, dusk, wave, grain and the footer come from `night.css` and `NightFooter`; `assets/css/night-2.css` is the layout, scoped to `.n2`.
-- `utils/first-light/` moves it, in its own chunk: `engine.ts` (opening, hero, Work, stories, deploy, cursor), `horizon.ts` (the light behind the hero and Work, WebGL2) and `planet.ts` (Infrastructure).
+- `utils/first-light/` moves it, in its own chunks. `pose.ts` says where everything in the hero and Work stands at each point of the scroll. On computers `live.ts` draws that every frame, with the WebGL light (`horizon.ts`), its trails and the cursor. On touch screens and narrow windows `lite.ts` turns it into scroll-driven CSS animations of transforms and opacity, so scrolling runs no script; browsers without them get the same values from the scroll event. `engine.ts` has the rest: the bar, stories and the deploy, with `planet.ts` loaded when it comes near.
+- Touch screens have no hover effects, and the light there is CSS gradients. The query that decides is `LITE` in `pose.ts` and again in `night-2.css`. `<id>-mirror.webp` is a client's reflection, blurred and faded, for touch screens only.
 - `data/stories.ts` holds the six client stories. `result`, `problem` and `outcome` are empty until the client facts are known; each appears in the story once filled in. Pictures are `public/images/night-2/<id>.webp` and `<id>-detail.webp`.
-- When frames come late the engine lowers the drawing resolution in steps. On the last step, and with reduced motion, the light holds still.
+- When frames come late the engine lowers the drawing resolution in steps. On the last step, and with reduced motion, the hero's light holds still.
 - The servers and the deploy are an illustration (`servers.ts`).
 
 ## Liquid glass
