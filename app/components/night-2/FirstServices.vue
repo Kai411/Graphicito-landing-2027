@@ -11,8 +11,8 @@ const s = site.services
     </div>
     <div class="rows">
       <div class="beam" aria-hidden="true" />
-      <div v-for="i in s.items" :key="i.title" class="thirds row">
-        <h3>{{ i.title }}</h3>
+      <div v-for="(i, k) in s.items" :key="i.title" class="thirds row">
+        <h3><span class="no" aria-hidden="true">0{{ k + 1 }}</span>{{ i.title }}</h3>
         <p>{{ i.description }}</p>
       </div>
     </div>
