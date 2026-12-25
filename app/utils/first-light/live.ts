@@ -33,6 +33,8 @@ export class LiveShore implements Shore {
   private cur: { x: number; y: number } | null = null
   private key = ''
   private tone = ''
+  private aim = 0.6 // where the cursor's lit rim points, in radians from the top
+  private y = 0
   private clip = ''
   private shots: (ImageBitmap | undefined)[] = []
   private rowAt = -1
@@ -43,7 +45,7 @@ export class LiveShore implements Shore {
     const $$ = <T extends HTMLElement = HTMLElement>(s: string) => [...root.querySelectorAll<T>(s)]
     this.el = {
       nav: $('.bar'), above: $('.above'), head: $('.head'), foot: $('.herofoot'), count: $('.count'),
-      workhead: $('.workhead'), screens: $$('.screen'), caps: $$('.cap'), beam: $('.beam'), rows: $$('.row'), cursor: $('.cur'),
+      workhead: $('.workhead'), screens: $$('.screen'), caps: $$('.cap'), beam: $('.beam'), rows: $$('.row'), cursor: $('.cur'), lit: $('.cur .lit'),
     }
     this.rest = o.calm
     this.intro = o.seen || o.calm ? 1 : 0
@@ -103,8 +105,13 @@ export class LiveShore implements Shore {
 
     // Until someone moves, a slow visitor made of nothing drifts across the light.
     const q = time * 0.55
-    const ghost = !rest && (!this.ptr || this.idle > 9) ? { x: W * (0.5 + 0.33 * Math.sin(q)), y: H * (0.86 + 0.07 * Math.sin(q * 2.3)) } : null
-    const P = ghost || this.ptr
+    const gone = Math.max(0, y - (this.length / H - 1)) // how far the pinned view has scrolled away
+    const sliding = gone > 0 && y !== this.y
+    this.y = y
+    const ghost = !rest && !gone && (!this.ptr || this.idle > 9) ? { x: W * (0.5 + 0.33 * Math.sin(q)), y: H * (0.86 + 0.07 * Math.sin(q * 2.3)) } : null
+    // The pointer as the pinned view sees it. Below that view it is over the next section and lights nothing here.
+    const p = this.ptr && { x: this.ptr.x, y: this.ptr.y + gone * H }
+    const P = ghost || (p && p.y <= H ? p : null)
     if (P) this.sunTo = P.x / W
     this.sun += (this.sunTo - this.sun) * ease(dt, 3.2)
     this.lift += ((P && !ghost ? 1 - P.y / H : 0.5) - this.lift) * 0.05
@@ -115,7 +122,9 @@ export class LiveShore implements Shore {
     this.acc = Math.min(this.acc - steps / 60, 0.05)
     if (y >= this.length / H) return
     this.place(y)
-    if (P && !rest && this.intro > 0.6) horizon.touch(P.x / W, P.y / H, ghost ? 0.55 : 1)
+    // Nor does the view leave a trail by sliding away under a pointer that stands still.
+    if (!P || sliding) horizon.leave()
+    else if (!rest && this.intro > 0.6) horizon.touch(P.x / W, P.y / H, ghost ? 0.55 : 1)
     if (!rest) for (let i = 0; i < steps; i++) horizon.step()
     const now = rest ? JSON.stringify(horizon.v, (_, n) => typeof n === 'number' ? +n.toFixed(3) : n) + this.key : ''
     if (!rest || now !== this.drawn) horizon.render() // at rest, draw only what changed
@@ -236,6 +245,12 @@ export class LiveShore implements Shore {
     // The page also moves under a still pointer, so look again at what is there a few times a second.
     if ((this.looked += dt) > 0.12) { this.looked = 0; this.look(document.elementFromPoint(p.x, p.y)) }
     const e = ease(dt, 24)
+    // The rim turns its light towards where the pointer is going, and stays there when it stops.
+    const dx = this.cur ? p.x - this.cur.x : 0
+    const dy = this.cur ? p.y - this.cur.y : 0
+    const turn = Math.atan2(dx, -dy) - this.aim
+    this.aim += Math.atan2(Math.sin(turn), Math.cos(turn)) * ease(dt, 7) * Math.min(Math.hypot(dx, dy) / 24, 1)
+    this.el.lit.style.transform = `rotate(${this.aim.toFixed(3)}rad)`
     this.cur = this.cur ? { x: mix(this.cur.x, p.x, e), y: mix(this.cur.y, p.y, e) } : { ...p }
     this.el.cursor.style.transform = `translate3d(${this.cur.x.toFixed(1)}px,${this.cur.y.toFixed(1)}px,0)`
   }

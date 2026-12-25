@@ -154,6 +154,11 @@ export class Horizon {
     this.to = { x, y, push }
   }
 
+  /** The pointer is no longer over the canvas: its next touch starts a new trail. */
+  leave() {
+    this.to = this.last = null
+  }
+
   step() {
     const g = this.g
     if (!this.ok || !g || !this.n) return
