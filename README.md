@@ -39,6 +39,16 @@ A separate design of the same page, kept beside the main one. It shares the copy
 - Ultramarine is the contrast colour. Add the `ultra` class to a section to make it a blue band; it re-points the colour tokens for everything inside.
 - The page is `noindex` because its copy repeats the home page, and it skips the loading screen with `definePageMeta({ loader: false })`.
 
+## First light (`/night-2`)
+
+A bolder layout in the look of `/night`, kept beside it for comparison. Dark only, and `noindex` like `/night`.
+
+- `pages/night-2.vue` and `components/night-2/` are plain HTML. Colours, dusk, wave, grain and the footer come from `night.css` and `NightFooter`; `assets/css/night-2.css` is the layout, scoped to `.n2`.
+- `utils/first-light/` moves it, in its own chunk: `engine.ts` (opening, hero, Work, stories, deploy, cursor), `horizon.ts` (the light behind the hero and Work, WebGL2) and `planet.ts` (Infrastructure).
+- `data/stories.ts` holds the six client stories. `result`, `problem` and `outcome` are empty until the client facts are known; each appears in the story once filled in. Pictures are `public/images/night-2/<id>.webp` and `<id>-detail.webp`.
+- When frames come late the engine lowers the drawing resolution in steps. On the last step, and with reduced motion, the light holds still.
+- The servers and the deploy are an illustration (`servers.ts`).
+
 ## Liquid glass
 
 The glass is real refraction, not `backdrop-filter`. Each `LiquidGlass` registers its element. `DitherStage` passes up to 8 glass rectangles to the shader (`utils/stageShader.ts`), each with its own zoom and tint (`<LiquidGlass :zoom :tint bare>`). Services and Infrastructure currently use flat colour instead, so no screen uses glass right now; the component stays for reuse. Inside a panel, the scene and its dither grid are sampled through a lens: the centre magnifies, the rim bends light outward, the view is lightened for legibility, and a specular rim is lit from the top-left. CSS adds only the edge highlight and the shadow. Without WebGL, or with reduced transparency, panels fall back to a solid tint.
