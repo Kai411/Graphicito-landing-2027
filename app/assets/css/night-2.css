@@ -22,7 +22,8 @@
 .n2 .bar.away:not(:focus-within) { transform: translateY(-110%); }
 .n2 .bar::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -56px; pointer-events: none; opacity: 0; transition: opacity 0.4s; background: var(--ground); mask-image: linear-gradient(to bottom, var(--eased)); }
 .n2 .bar.over::before { opacity: 1; }
-.n2 .bar .logo { margin-right: auto; padding: 12px 0; font-size: 21px; font-weight: 500; letter-spacing: -0.03em; }
+.n2 .bar .logo { margin-right: auto; padding: 12px 0; display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 600; letter-spacing: -0.03em; }
+.n2 .bar .logo svg { flex: none; width: 30px; height: 30px; color: var(--brand); }
 .n2 .bar nav { display: flex; gap: 28px; }
 .n2 .bar nav a { padding: 14px 0; }
 @media (hover: hover) { .n2 .bar nav a:hover { text-decoration: underline; } }
