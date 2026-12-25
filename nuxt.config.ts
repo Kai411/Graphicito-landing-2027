@@ -33,5 +33,5 @@ export default defineNuxtConfig({
       script: [{ innerHTML: themeBoot, tagPosition: 'head' }],
     },
   },
-  nitro: { prerender: { routes: ['/', '/night'] } },
+  nitro: { prerender: { routes: ['/', '/night', '/night-2'] } },
 })

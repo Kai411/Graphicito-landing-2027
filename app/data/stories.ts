@@ -1,0 +1,39 @@
+/**
+ * The client stories on /night-2, in the order they appear. The rest of the page's copy is in site.ts.
+ *
+ * `result`, `problem` and `outcome` are optional and come from the client: the story shows each one as
+ * soon as it is filled in, and leaves its place out until then.
+ */
+export interface Story {
+  /** Also the name of its pictures: /images/night-2/<id>.webp and <id>-detail.webp. */
+  id: string
+  name: string
+  short: string
+  kind: string
+  /** What we made, in a sentence. */
+  built: string
+  /** The one figure the client would quote, e.g. { value: '40%', label: 'faster checkout' }. */
+  result?: { value: string; label: string }
+  problem?: string
+  outcome?: string
+  /** The light behind their screen, from bright to deep. */
+  hue: string
+  mid: string
+  deep: string
+  /** The screen's shape (width / height) and its height next to the tallest one. */
+  ratio: number
+  height: number
+}
+
+export const stories: Story[] = [
+  { id: 'honda', name: 'Boon Siew Honda', short: 'Honda', kind: 'Website', built: 'A website with the bike range, featured models and a finder for the nearest dealer.', hue: '#FFBE45', mid: '#F0782A', deep: '#6A1E8C', ratio: 0.8, height: 0.96 },
+  { id: 'maybank', name: 'Maybank', short: 'Maybank', kind: 'Website', built: 'A website for Maybank’s brokerage, with market insights and trading ideas up front.', hue: '#7CC0FA', mid: '#2F80F0', deep: '#2A1FC2', ratio: 1.5, height: 0.84 },
+  { id: 'netflix', name: 'Netflix', short: 'Netflix', kind: 'Campaign site', built: 'A countdown site for the final part of Money Heist.', hue: '#FF7A78', mid: '#E0304A', deep: '#5A1690', ratio: 0.8, height: 0.96 },
+  { id: 'yes', name: 'Yes', short: 'Yes', kind: 'Mobile app', built: 'A mobile app, shown here with its countdown to the 11.11 sales day.', hue: '#FF86C6', mid: '#D63CC0', deep: '#4A1CC0', ratio: 0.4916, height: 1 },
+  { id: 'piid', name: 'PIID Philippines', short: 'PIID', kind: 'Website', built: 'A website for the Philippine Institute of Interior Designers.', hue: '#A897FF', mid: '#6A4CF0', deep: '#2A1FC2', ratio: 1.545, height: 0.8 },
+  { id: 'mcdonalds', name: 'McDonald’s Malaysia', short: 'McDonald’s', kind: 'Website', built: 'A website that tells the story of McDonald’s work with communities across Malaysia.', hue: '#FF8E5E', mid: '#F04A2A', deep: '#6A1A80', ratio: 1.3, height: 0.88 },
+]
+
+/** Screens of scroll in which the headline sinks and the work rises, and then per client. */
+export const RISE = 1.05
+export const STEP = 0.8
