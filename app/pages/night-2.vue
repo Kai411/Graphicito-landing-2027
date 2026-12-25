@@ -3,6 +3,7 @@ import '~/assets/css/night.css'
 import '~/assets/css/night-2.css'
 import font from '~/assets/fonts/host-grotesk-latin.woff2?url'
 import type { FirstLight } from '~/utils/first-light/engine'
+import { LITE } from '~/utils/first-light/pose'
 
 /**
  * First light: a bolder layout of /night, kept beside it for comparison. It takes its colours, dusk, wave,
@@ -28,28 +29,51 @@ const { $gsap, $ScrollTrigger } = useNuxtApp()
 const root = ref<HTMLElement | null>(null)
 const open = ref(-1)
 const pictures = ref(false)
+const lite = ref(false) // a touch screen or a narrow window
 let engine: FirstLight | undefined
 let left = false
 const cleanups: Array<() => void> = []
 
-onMounted(async () => {
-  document.documentElement.removeAttribute('data-night') // /night's daylight setting doesn't apply here
-  if (!prefersReducedMotion()) cleanups.push(startSmoothScroll())
-  document.fonts?.ready.then(() => $ScrollTrigger.refresh())
-  const { FirstLight } = await import('~/utils/first-light/engine')
-  if (left) return
+async function boot() {
+  engine?.destroy()
+  engine = undefined
+  open.value = -1
+  const touch = lite.value = matchMedia(LITE).matches
+  const [{ FirstLight }, Shore] = await Promise.all([
+    import('~/utils/first-light/engine'),
+    touch ? import('~/utils/first-light/lite').then(m => m.LiteShore) : import('~/utils/first-light/live').then(m => m.LiveShore),
+    nextTick(),
+  ])
+  if (left || touch !== lite.value || engine) return
   let seen = scrollY > 0.2 * innerHeight || !!location.hash
   try { seen ||= !!sessionStorage.getItem(KEY) } catch {}
   engine = new FirstLight({
     root: root.value!,
     ticker: $gsap.ticker,
     seen,
+    Shore,
     onIntroEnd: () => {
       pictures.value = true
       try { sessionStorage.setItem(KEY, '1') } catch {}
     },
     setOpen: (i) => { open.value = i },
   })
+  // Touch screens have no opening to wait for; the client pictures wait for the first screen instead.
+  if (touch) {
+    try { sessionStorage.setItem(KEY, '1') } catch {}
+    if (document.readyState === 'complete') pictures.value = true
+    else addEventListener('load', () => { pictures.value = true }, { once: true })
+  }
+}
+
+onMounted(() => {
+  document.documentElement.removeAttribute('data-night') // /night's daylight setting doesn't apply here
+  if (!prefersReducedMotion()) cleanups.push(startSmoothScroll())
+  document.fonts?.ready.then(() => $ScrollTrigger.refresh())
+  const query = matchMedia(LITE)
+  query.addEventListener('change', boot)
+  cleanups.push(() => query.removeEventListener('change', boot))
+  boot()
 })
 onBeforeUnmount(() => { left = true; engine?.destroy(); cleanups.forEach(f => f()) })
 
@@ -68,7 +92,7 @@ const onClick = (e: MouseEvent) => {
     <div :inert="open >= 0">
       <FirstBar />
       <main>
-        <FirstShore :pictures="pictures" @open="i => engine?.openStory(i)" />
+        <FirstShore :pictures="pictures" :lite="lite" @open="i => engine?.openStory(i)" />
         <FirstServices />
         <FirstInfra @cut="i => engine?.cut(i)" @again="engine?.replay()" />
         <FirstBuilduo />

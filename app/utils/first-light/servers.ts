@@ -12,3 +12,6 @@ export const SERVERS = [
   { name: 'Mumbai', lon: 72.9, lat: 19.1 },
   { name: 'Dubai', lon: 55.3, lat: 25.2 },
 ]
+
+/** When each stage of the deploy starts, in seconds. */
+export const TIMES = { push: 0, ci: 1.3, infra: 3.1, deploy: 4.9, health: 7.5, end: 8.9 }

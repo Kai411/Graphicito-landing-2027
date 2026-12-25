@@ -1,6 +1,6 @@
 import { LAND } from './land'
 import { clamp, fullView, mix, program, smooth, type Uniforms, type Vec3 } from './math'
-import { SERVERS } from './servers'
+import { SERVERS, TIMES } from './servers'
 
 /* The planet: a dot for every patch of land, lit by the servers standing on it. */
 const GLOBE = `#version 300 es
@@ -60,9 +60,6 @@ const FOLK = ([
   [51, 35], [58, 23], [69, 34], [78, 9], [134, -25], [116, -31], [145, -36], [140, -4], [91, 24], [73, 41],
 ] as [number, number][]).map(([a, b]) => unit(a, b))
 
-/** When each stage of the deploy starts, in seconds. */
-export const TIMES = { push: 0, ci: 1.3, infra: 3.1, deploy: 4.9, health: 7.5, end: 8.9 }
-
 interface Point { x: number; y: number; z?: number; on: boolean }
 interface Job { e: Vec3; to: Vec3; at: number; t: number; v: number }
 
@@ -81,6 +78,8 @@ export class Planet {
   h = 0
   cy = 0
   rad = 1
+  /** Where the canvas starts in its section. */
+  top = 0
   /** Share of the full resolution to draw the globe at. */
   scale = 1
   private cx = 0
@@ -115,10 +114,10 @@ export class Planet {
     g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE)
   }
 
-  size(w: number, h: number, cx: number, cy: number, rad: number, lat: number, fade: number) {
+  size(w: number, h: number, cx: number, cy: number, rad: number, lat: number, fade: number, sharp = 2) {
     Object.assign(this, { w, h, cx, cy, rad, lat: (lat * Math.PI) / 180, fade })
     const d = window.devicePixelRatio || 1
-    const s = (this.s = Math.min(d, 2, Math.sqrt(2.6e6 / (w * h))) * this.scale)
+    const s = (this.s = Math.min(d, sharp, Math.sqrt(2.6e6 / (w * h))) * this.scale)
     const k = (this.k = Math.min(d, 2))
     this.c.width = Math.round(w * s)
     this.c.height = Math.round(h * s)

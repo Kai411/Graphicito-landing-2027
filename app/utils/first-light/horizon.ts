@@ -69,7 +69,7 @@ export class Horizon {
   v = { hy: 0.6, k: 0.02, sx: 0.7, p: 1, high: 1, down: 0, w: 0, a: hex('#7CF2E0'), b: hex('#2F80F0'), c: hex('#2A1FC2') }
   /** What the floor reflects, drawn by the engine. Set `dirty` after changing it. */
   readonly mx: CanvasRenderingContext2D
-  ms = 1
+  readonly ms = 0.5
   /** Share of the full resolution to draw at. The engine lowers it on slow devices. */
   scale = 1
   dirty = true
@@ -125,10 +125,10 @@ export class Horizon {
   size(w: number, h: number) {
     this.w = w
     this.h = h
-    const s = Math.min(devicePixelRatio || 1, 1.5) * this.scale
+    // A phone's screen has three pixels to the point, but the light is soft: one is enough there.
+    const s = Math.min(devicePixelRatio || 1, w < 768 ? 1 : 1.5) * this.scale
     this.c.width = Math.round(w * s)
     this.c.height = Math.round(h * s)
-    this.ms = w < 760 ? 1 : 0.5
     this.mir.width = Math.round(w * this.ms)
     this.mir.height = Math.round(h * this.ms)
     this.dirty = true

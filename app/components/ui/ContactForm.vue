@@ -105,7 +105,7 @@ label { font-weight: 500; }
 /* 16px text or larger: anything smaller makes an iPhone zoom in on focus. */
 input, textarea { display: block; box-sizing: border-box; width: 100%; min-height: 50px; padding: 12px 14px; border: 1.5px solid color-mix(in srgb, var(--ink) 48%, var(--paper)); border-radius: var(--field-radius, 14px); background: var(--paper); color: var(--ink); font: inherit; transition: border-color 0.2s; }
 textarea { resize: none; }
-input:hover, textarea:hover { border-color: var(--ink); }
+@media (hover: hover) { input:hover, textarea:hover { border-color: var(--ink); } }
 :is(input, textarea)[aria-invalid="true"] { border-color: var(--error, var(--brand)); }
 :is(input, textarea):focus-visible { outline-offset: 0; }
 input:-webkit-autofill { -webkit-text-fill-color: var(--ink); box-shadow: inset 0 0 0 60px var(--paper); caret-color: var(--ink); }
@@ -114,7 +114,7 @@ input:-webkit-autofill { -webkit-text-fill-color: var(--ink); box-shadow: inset 
 .send, .more { display: inline-flex; flex: none; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; border: 1.5px solid transparent; border-radius: var(--button-radius, 999px); font: inherit; font-weight: 600; line-height: 1; cursor: pointer; transition: transform 0.2s; }
 .send { min-width: 9.2em; background: var(--brand); color: var(--on-brand); }
 .more { margin-top: 18px; border-color: currentColor; }
-.send:hover, .more:hover { transform: translateY(-2px); }
+@media (hover: hover) { .send:hover, .more:hover { transform: translateY(-2px); } }
 .send:active, .more:active, .send[aria-disabled="true"] { transform: none; }
 .send[aria-disabled="true"] { cursor: progress; opacity: 0.7; }
 .done { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; outline: none; }
