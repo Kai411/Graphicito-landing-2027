@@ -64,6 +64,15 @@
 .n2 .row { align-items: center; padding: clamp(14px, 2.4svh, 24px) 0; }
 .n2 .row h3 { grid-column: span 2; margin-left: -0.04em; font-size: clamp(40px, min(7.6vw, 14svh), 124px); letter-spacing: -0.05em; color: #8F9BF2; transition: color 0.4s ease-out, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
 .n2 .row.on h3 { color: #fff; transform: translateX(0.22em); }
+.n2 .row .no { display: none; }
+/* With a mouse, the lit name moves over further and its number shows in the space it leaves. */
+@media (hover: hover) and (pointer: fine) and (min-width: 64rem) {
+  .n2 .row { --name: clamp(40px, min(7.6vw, 14svh), 124px); }
+  .n2 .row h3 { position: relative; }
+  .n2 .row.on h3 { transform: translateX(0.38em); }
+  .n2 .row .no { display: block; position: absolute; left: calc(var(--name) * -0.34); top: calc(var(--name) * 0.14); font-size: max(14px, calc(var(--name) * 0.16)); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--brand); opacity: 0; transition: opacity 0.4s ease-out; }
+  .n2 .row.on .no { opacity: 1; }
+}
 .n2 .beam { position: absolute; left: calc(var(--pad) * -1); right: calc(var(--pad) * -1); top: -70px; height: 140px; pointer-events: none; transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
   background: radial-gradient(ellipse 46% 1.6px at 40% 50%, #E6FFFA, #D2FFF6F0 20%, #A6F7E8B8 45%, #7CF2E060 70%, #7CF2E018 88%, #7CF2E000), radial-gradient(ellipse 46% 50% at 40% 50%, #7CF2E058, #7CF2E04A 12%, #73E0E236 28%, #66BFE622 46%, #5A98EA12 64%, #4E70EC06 82%, #4E70EC00); }
 
@@ -102,7 +111,6 @@
 .n2 .close { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: clamp(20px, 4svh, 36px); min-height: 100svh; padding: 120px var(--pad); }
 .n2 .close h2 { max-width: 8em; font-size: clamp(44px, min(6.6vw, 12svh), 116px); letter-spacing: -0.05em; }
 .n2 .close p { max-width: 22em; }
-.n2 .close .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
 .n2 .mail { padding: 10px 0; border-bottom: 1.5px solid currentColor; }
 /* The shared footer, on this page's wider margins */
 .n2 .daybreak .wrap { max-width: none; padding-inline: var(--pad); }
@@ -118,7 +126,8 @@
 .n2 .chero { position: relative; height: 100svh; min-height: 560px; overflow: clip; }
 .n2 .shot { position: absolute; right: var(--pad); bottom: 0; height: min(80svh, calc(52vw / var(--ratio))); aspect-ratio: var(--ratio); transform-origin: 0 0; overflow: hidden; border-radius: clamp(12px, 1.6vw, 24px) clamp(12px, 1.6vw, 24px) 0 0; cursor: pointer; }
 .n2 :is(.shot, .page) img { display: block; width: 100%; height: auto; }
-.n2 .cname { position: absolute; left: var(--pad); bottom: clamp(120px, 19svh, 190px); max-width: min(4.6em, calc(96vw - var(--pad) * 2 - min(52vw, 80svh * var(--ratio)))); margin-left: -0.04em; transform-origin: 0 0; font-size: clamp(56px, min(9vw, 17svh), 168px); letter-spacing: -0.05em; line-height: 0.9; }
+/* The longest word ("McDonald’s") has to fit beside the picture, or it would break in the middle. */
+.n2 .cname { position: absolute; left: var(--pad); bottom: clamp(120px, 19svh, 190px); --room: calc(96vw - var(--pad) * 2 - min(52vw, 80svh * var(--ratio))); max-width: min(5.3em, var(--room)); margin-left: -0.04em; transform-origin: 0 0; font-size: min(clamp(56px, min(9vw, 17svh), 168px), var(--room) / 5.3); letter-spacing: -0.05em; line-height: 0.9; }
 .n2 .csub { position: absolute; left: var(--pad); bottom: clamp(36px, 6svh, 60px); }
 .n2 .result { padding: clamp(90px, 17svh, 180px) var(--pad) 0; align-items: end; }
 .n2 .result b { grid-column: span 2; margin-left: -0.05em; font-size: min(31vw, 64svh); font-weight: 500; line-height: 0.74; letter-spacing: -0.08em; }
@@ -146,6 +155,10 @@
 .n2.day .cur b { color: #EAF4F6; }
 .n2 .cur[data-mode="link"] i { transform: scale(0.5); background: transparent; box-shadow: inset 0 0 0 4px #EAF4F6; }
 .n2.day .cur[data-mode="link"] i { box-shadow: inset 0 0 0 4px #070818; }
+
+/* Over a text field the usual text cursor takes over. */
+.n2.lamp :is(input, textarea) { cursor: text; }
+.n2 .cur[data-mode="text"] i { opacity: 0; }
 
 @media (max-width: 47.99rem) {
   .n2 p { font-size: 16px; }
