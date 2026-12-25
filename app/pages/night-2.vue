@@ -103,7 +103,7 @@ const onClick = (e: MouseEvent) => {
     <FirstStory v-if="open >= 0" :index="open" @close="engine?.closeStory()" @next="engine?.nextStory()" />
     <div class="grain" aria-hidden="true" :style="{ backgroundImage: `url(${asset('/images/night/grain.png')})` }" />
     <div class="cur" aria-hidden="true">
-      <u /><i /><div class="lens"><div class="lit" /></div>
+      <u /><i /><div class="lens" :style="{ '--grain': `url(${asset('/images/night-2/cursor-grain.webp')})` }"><div class="lit" /></div>
       <b class="o">Open<svg viewBox="0 0 16 16"><path d="M4 12 12 4M5.5 4H12v6.5" /></svg></b><b class="n">Next<svg viewBox="0 0 16 16"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" /></svg></b><b class="c"><svg viewBox="0 0 16 16"><path d="M13.5 8h-11M7 3.5 2.5 8 7 12.5" /></svg>Back</b><b class="k">Cut</b>
     </div>
   </div>

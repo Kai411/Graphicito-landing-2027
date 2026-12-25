@@ -156,8 +156,10 @@
    the dawn faces the way the pointer moves. */
 .n2 .cur .lens { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; opacity: 0; transform: scale(0.1); transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), scale 0.25s ease-out, opacity 0.25s; }
 .n2 .cur .lit { position: absolute; inset: 0; }
-.n2 .cur .lit::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle 76px at 50% calc(50% + 16px), #070818 44px, #080A1F 48px, #0B0E32 52px, #131C66 57px, #2236B8 62px, #2C62E0 66px, #4FB6E8 70px, #8FF0E4 73.5px, #B9F7EA 76px); }
-.n2 .cur .lit::before { content: ""; position: absolute; inset: -72px -60px -48px; border-radius: 50%; background: radial-gradient(closest-side, #7CF2E0A6 42%, #74E6E28F 48%, #62C8E766 56%, #4C9CEB3D 65%, #3A6AE81F 75%, #2F48D80B 87%, #2A1FC200); }
+.n2 .cur .lit::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; background: radial-gradient(circle at 50% calc(50% + 24px), #070818 24px, #070819 28px, #08091B 32px, #080A1F 36px, #090B24 40px, #0B0D2E 44px, #0D123E 48px, #111853 52px, #15226D 56px, #1B3291 60px, #2348AE 64px, #3069C6 68px, #4291D5 72px, #61C4DC 76px, #85E2E2 80px, #A8F1E6 84px, #B9F7EA 88px); mask-image: radial-gradient(circle, rgb(0 0 0 / 100%) 57.0px, rgb(0 0 0 / 93%) 57.9px, rgb(0 0 0 / 74%) 58.8px, rgb(0 0 0 / 50%) 59.8px, rgb(0 0 0 / 26%) 60.7px, rgb(0 0 0 / 7%) 61.6px, rgb(0 0 0 / 0%) 62.5px); }
+.n2 .cur .lit::before { content: ""; position: absolute; inset: -98px -80px -62px; border-radius: 50%; background: radial-gradient(closest-side, #86EBDF99 0%, #85EADF95 7%, #83E9E08A 14%, #81E6E079 21%, #7DE2E165 29%, #78DDE250 36%, #74D8E23C 43%, #6DCEE22B 50%, #61BBE21D 57%, #54A4E212 64%, #4A8FE20B 71%, #4179E006 79%, #3862DD03 86%, #324FD901 93%, #2F48D800 100%); }
+/* The page's grain lies under the cursor, so it brings its own. It covers the glow too, and fades with it. */
+.n2 .cur .lens::after { content: ""; position: absolute; inset: -80px; background: var(--grain) 0 0 / 160px; mask-image: radial-gradient(closest-side, rgb(0 0 0 / 100%) 38%, rgb(0 0 0 / 96%) 44%, rgb(0 0 0 / 84%) 49%, rgb(0 0 0 / 68%) 54%, rgb(0 0 0 / 50%) 60%, rgb(0 0 0 / 32%) 66%, rgb(0 0 0 / 16%) 71%, rgb(0 0 0 / 4%) 76%, rgb(0 0 0 / 0%) 82%); }
 .n2 .cur:is([data-mode="open"], [data-mode="next"], [data-mode="back"]) i { opacity: 0; }
 .n2 .cur:is([data-mode="open"], [data-mode="next"], [data-mode="back"]) .lens { opacity: 1; transform: none; }
 .n2.lamp:active .cur .lens { scale: 0.92; }
