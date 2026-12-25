@@ -14,7 +14,7 @@ const { isLight } = useNightTheme()
 const devices = [
   { name: 'netflix', box: [83.177, 23.667, 16.823, 52.75], alt: 'A tall screen showing the Netflix site' },
   { name: 'maybank', box: [46.562, 32.25, 36.823, 42.75], alt: 'A tablet showing the Maybank site' },
-  { name: 'yes', box: [75.104, 36.417, 16.927, 45.083], alt: 'A phone showing the Yes app' },
+  { name: 'yes', box: [75.104, 36.417, 16.927, 45.083], alt: 'A phone showing the Yes campaign site' },
 ]
 const clients = h.clients
 </script>
