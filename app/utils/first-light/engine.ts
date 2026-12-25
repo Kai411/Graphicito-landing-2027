@@ -12,7 +12,7 @@ const NIGHT = '#070818'
 const INTRO = 3.4 // seconds, the count and the first light
 /** Drawing resolution, step by step, for devices that can't keep up. On the last one the light also rests. */
 const SCALES = [1, 0.6, 0.35, 0.25]
-const SLOW = 42 // ms a frame, on average
+const SLOW = 36 // average ms a frame. A phone in Low Power Mode runs at 33 and should keep its quality
 const LAST = stories.length - 1
 
 interface Rect { x: number; y: number; w: number; h: number }
@@ -39,7 +39,6 @@ export class FirstLight {
   private fine = matchMedia('(hover: hover) and (pointer: fine)')
   private narrow = matchMedia('(max-width: 47.99rem)')
   private el
-  private imgs: HTMLImageElement[]
   private horizon: Horizon
   private planet: Planet | null = null
   private ro: ResizeObserver
@@ -74,6 +73,9 @@ export class FirstLight {
   private cur: { x: number; y: number } | null = null
   private key = ''
   private tone = ''
+  private clip = ''
+  private odd = false
+  private shots: (ImageBitmap | undefined)[] = []
   private near = 0
   private rowAt = -1
   private fit = ''
@@ -96,7 +98,7 @@ export class FirstLight {
       steps: $$('.step').map(s => ({ s, det: s.querySelector<HTMLElement>('.det')!, bar: s.querySelector('i')!, done: s.querySelector('.det')!.textContent! })),
       cursor: $('.cur'),
     }
-    this.imgs = this.el.screens.map(s => s.querySelector('img')!)
+    this.el.screens.forEach((s, i) => { const im = s.querySelector('img')!; im.addEventListener('load', () => this.prepare(im, i), { signal: this.stop.signal }) })
     this.horizon = new Horizon($<HTMLCanvasElement>('.light'))
     if (o.seen || this.calm.matches) this.intro = 1
     root.classList.add('live')
@@ -145,6 +147,16 @@ export class FirstLight {
     this.setMode(t ? t.dataset.cur || 'link' : '')
   }
 
+  /** Decode a client's screen ahead of time and keep a small copy for its reflection, so neither holds up the scroll. */
+  private async prepare(im: HTMLImageElement, i: number) {
+    try {
+      await im.decode()
+      const w = im.naturalWidth
+      this.shots[i] = await createImageBitmap(im, 0, 0, w, Math.min(im.naturalHeight, Math.round(w / stories[i]!.ratio)), { resizeWidth: 360, resizeQuality: 'medium' })
+      this.key = ''
+    } catch {} // no reflection for this one
+  }
+
   private setMode(m: string) {
     if (m !== this.mode) this.el.cursor.dataset.mode = this.mode = m
   }
@@ -181,6 +193,10 @@ export class FirstLight {
     const dt = Math.min(gap / 1000, 0.05)
     this.then = t
     this.keepPace(gap)
+    // On a phone nobody is touching, the light only drifts: half the frames are enough, and save heat.
+    this.odd = !this.odd
+    const still = !this.fine.matches && this.intro === 1 && this.idle > 1 && scrollY / this.H === this.y
+    const skip = still && this.odd
     this.moveCursor(dt)
     if (this.open >= 0 && !this.moving) return // the story covers everything
     const { W, H, horizon } = this
@@ -214,15 +230,16 @@ export class FirstLight {
     this.rush = Math.max(this.rush * Math.exp(-dt * 2.5), Math.min(Math.abs(v) * 14, 1))
 
     // The light's own simulation always runs at 60 steps a second.
-    const steps = Math.min(3, Math.floor((this.acc += dt) * 60))
+    this.acc += dt
+    const steps = skip ? 0 : Math.min(3, Math.floor(this.acc * 60))
     this.acc = Math.min(this.acc - steps / 60, 0.05)
     if (y < this.shoreH / H) {
       this.shore(y)
       if (P && !rest && this.intro > 0.6) horizon.touch(P.x / W, P.y / H, ghost ? 0.55 : 1)
       if (!rest) for (let i = 0; i < steps; i++) horizon.step()
       const now = rest ? JSON.stringify(horizon.v, (_, n) => typeof n === 'number' ? +n.toFixed(3) : n) + this.key : ''
-      if (!rest || now !== this.drawn) horizon.render() // at rest, draw only what changed
-      this.drawn = now
+      if (!skip && (!rest || now !== this.drawn)) horizon.render() // at rest, draw only what changed
+      if (!skip) this.drawn = now
     }
     this.deploy(y, dt, calm, time)
     if (!this.fine.matches) this.nearRow()
@@ -256,14 +273,13 @@ export class FirstLight {
     const hyWork = phone ? 0.6 : 0.665
     const hy = mix(mix(1.02, phone ? 0.52 : 0.615, 1 - (1 - dawn) ** 2), hyWork, smooth(0.15, 1, y))
     const k = mix(phone ? 0.3 : 0.1, 0, smooth(0.2, 0.95, y))
-    if (k > 0.0005) {
-      const r = H / (2 * k)
-      above.style.maskImage = `radial-gradient(circle ${(r + 1).toFixed(1)}px at 50% ${(hy * H + r).toFixed(1)}px,transparent ${(r - 0.5).toFixed(1)}px,#000 ${(r + 0.5).toFixed(1)}px)`
-      above.style.clipPath = 'none'
-    } else {
-      above.style.maskImage = 'none'
-      above.style.clipPath = `inset(0 0 ${((1 - hy) * 100).toFixed(3)}% 0)`
-    }
+    // Cut what stands behind the horizon along its curve. A clip path, not a mask: Safari repaints a mask at
+    // full resolution each time it changes. At rest nothing touches the line, so nothing is cut.
+    const line = hy * H
+    const r = k > 0.0005 ? H / (2 * k) : 0
+    const edge = r ? line + r - Math.sqrt(r * r - (W / 2) ** 2) : line // where the curve meets the sides
+    const clip = intro === 1 && y < 0.01 ? 'none' : `path("M0 0H${W}V${edge.toFixed(1)}${r ? `A${r.toFixed(1)} ${r.toFixed(1)} 0 0 0 0 ${edge.toFixed(1)}` : 'H0'}Z")`
+    if (clip !== this.clip) above.style.clipPath = this.clip = clip
 
     // Words
     head.style.transform = `translate3d(0,${(((1 - smooth(0.7, 1, intro)) * 0.62 + sink * 0.62) * H).toFixed(1)}px,0)`
@@ -328,23 +344,22 @@ export class FirstLight {
     v.high = 0.9 + 0.3 * this.lift
 
     // What the floor reflects
-    const key = [f.toFixed(3), rise.toFixed(3), hy.toFixed(4), this.imgs.filter(i => i.complete && i.naturalWidth).length, W, H].join()
+    const key = [f.toFixed(3), rise.toFixed(3), hy.toFixed(4), this.shots.filter(Boolean).length, W, H].join()
     if (key === this.key) return
     this.key = key
     const g = horizon.mx
     g.setTransform(horizon.ms, 0, 0, horizon.ms, 0, 0)
     g.clearRect(0, 0, W, H)
     if (rise > 0.005) place.forEach((q, i) => {
-      const im = this.imgs[i]!
-      if (q.x > W || q.x + q.w < 0 || !im.complete || !im.naturalWidth) return
+      const im = this.shots[i]
+      if (q.x > W || q.x + q.w < 0 || !im) return
       const h = Math.min(q.h, hy * H - q.y) // the part above the line
       if (h <= 0) return
       g.globalAlpha = 1
       g.fillStyle = '#04050D'
       g.fillRect(q.x, q.y, q.w, h)
       g.globalAlpha = q.lit
-      const nh = im.naturalWidth / stories[i]!.ratio
-      g.drawImage(im, 0, 0, im.naturalWidth, nh * (h / q.h), q.x, q.y, q.w, h)
+      g.drawImage(im, 0, 0, im.width, im.height * (h / q.h), q.x, q.y, q.w, h)
     })
     g.globalAlpha = 1
     horizon.dirty = true
