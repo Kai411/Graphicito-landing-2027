@@ -99,15 +99,13 @@ html:has(.night) body::before { display: none; }
 .night .sea::before, .night .sea::after { content: ""; position: absolute; z-index: -1; pointer-events: none; }
 .night .sea::before { inset: 0 0 auto; height: var(--rise); background: linear-gradient(to bottom, var(--above), var(--via)); mask-image: linear-gradient(to bottom, var(--eased)); }
 .night .sea::after { inset: 0; z-index: -2; background: url("/images/night/contact-wave.webp") 50% 50% / 100% 100% no-repeat; }
-/* Where the form is most of the width, the wave keeps to the foot of the section, clear of the labels. */
-@media (max-width: 63.99rem) { .night .sea::after { top: auto; height: 520px; } }
 @media (max-width: 47.99rem) { .night .sea::after { background-image: url("/images/night/contact-wave-tall.webp"); } }
 /* Out of the daylight page the fade needs its own room, as light words cannot sit on it, and it goes by
    way of blue, not grey. The wave starts below it, so it keeps its place behind the words. */
 :root[data-night="light"] .night .sea { --via: #2C44E2; padding-top: calc(var(--rise) + 24px); }
-@media (min-width: 64rem) { :root[data-night="light"] .night .sea::after { top: 124px; } }
+:root[data-night="light"] .night .sea::after { top: 124px; }
 
-/* The contact form in this design's shapes (see ContactForm). */
+/* The contact drawer and form in this design's shapes (see ContactDrawer). */
 .night { --field-radius: 4px; --button-radius: 4px; --error: #FF9E80; }
 
 /* The opening and the close share the name at the full width of the page and the same curved horizon. */
