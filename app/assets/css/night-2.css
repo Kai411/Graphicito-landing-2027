@@ -147,15 +147,31 @@
 .n2.lamp, .n2.lamp * { cursor: none; }
 .n2 .cur i { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border-radius: 50%; background: var(--brand); transform: scale(0.1); transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s; }
 .n2 .cur u { position: absolute; left: -90px; top: -90px; width: 180px; height: 180px; background: radial-gradient(closest-side, #7CF2E066, #7CF2E058 10%, #7CF2E03E 26%, #6CD3E726 44%, #5AA8EE14 62%, #4A7CF008 80%, #4A7CF000); transition: opacity 0.3s; }
-.n2 .cur b { position: absolute; left: -60px; top: -12px; width: 120px; text-align: center; font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--on-brand); opacity: 0; transform: scale(0.6); transition: opacity 0.2s, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.n2 .cur b { position: absolute; left: -60px; top: -12px; width: 120px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; color: #EAF4F6; opacity: 0; transform: scale(0.6); transition: opacity 0.2s, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.n2 .cur svg { width: 15px; height: 15px; fill: none; stroke: #7CF2E0; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.n2 .cur .o svg { transform: translate(-9px, 9px); }
+.n2 .cur .n svg { transform: translateX(-12px); }
+.n2 .cur .c svg { transform: translateX(12px); }
 .n2 .cur:not([data-mode=""], :not([data-mode])) u, .n2.day .cur u { opacity: 0; }
-.n2 .cur:is([data-mode="open"], [data-mode="next"], [data-mode="back"]) i { transform: none; }
+/* Open, Next and Back: the light becomes a small night planet with dawn on its rim. The engine turns .lit so
+   the dawn faces the way the pointer moves. */
+.n2 .cur .lens { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; opacity: 0; transform: scale(0.1); transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), scale 0.25s ease-out, opacity 0.25s; }
+.n2 .cur .lit { position: absolute; inset: 0; }
+.n2 .cur .lit::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle 76px at 50% calc(50% + 16px), #070818 44px, #080A1F 48px, #0B0E32 52px, #131C66 57px, #2236B8 62px, #2C62E0 66px, #4FB6E8 70px, #8FF0E4 73.5px, #B9F7EA 76px); }
+.n2 .cur .lit::before { content: ""; position: absolute; inset: -72px -60px -48px; border-radius: 50%; background: radial-gradient(closest-side, #7CF2E0A6 42%, #74E6E28F 48%, #62C8E766 56%, #4C9CEB3D 65%, #3A6AE81F 75%, #2F48D80B 87%, #2A1FC200); }
+.n2 .cur:is([data-mode="open"], [data-mode="next"], [data-mode="back"]) i { opacity: 0; }
+.n2 .cur:is([data-mode="open"], [data-mode="next"], [data-mode="back"]) .lens { opacity: 1; transform: none; }
+.n2.lamp:active .cur .lens { scale: 0.92; }
 .n2 .cur[data-mode="cut"] i { transform: scale(0.62); background: #FF8E5E; }
+.n2 .cur[data-mode="cut"] b { color: var(--on-brand); }
 .n2 .cur[data-mode="open"] .o, .n2 .cur[data-mode="next"] .n, .n2 .cur[data-mode="back"] .c, .n2 .cur[data-mode="cut"] .k { opacity: 1; transform: none; }
+.n2 .cur:is([data-mode="open"], [data-mode="next"], [data-mode="back"]) svg { transform: none; }
 .n2.day .cur i { background: #070818; }
-.n2.day .cur b { color: #EAF4F6; }
 .n2 .cur[data-mode="link"] i { transform: scale(0.5); background: transparent; box-shadow: inset 0 0 0 4px #EAF4F6; }
 .n2.day .cur[data-mode="link"] i { box-shadow: inset 0 0 0 4px #070818; }
+
+/* No mouse, no cursor. */
+@media not all and (hover: hover) and (pointer: fine) { .n2 .cur { display: none; } }
 
 /* Over a text field the usual text cursor takes over. */
 .n2.lamp :is(input, textarea) { cursor: text; }
