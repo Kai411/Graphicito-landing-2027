@@ -137,6 +137,15 @@ html:has(.night) body::before { display: none; }
 .night .daybreak .day { position: absolute; inset: 0; container-type: size; }
 .night .daybreak .day::before { content: ""; position: absolute; inset: 0;
   background: radial-gradient(circle calc(var(--r) + var(--haze)) at 50% calc(100% + var(--r)), #E9FBF6 calc(var(--r)), #E7FBF5 calc(var(--r) + 0.024 * var(--haze)), #E2FAF4 calc(var(--r) + 0.048 * var(--haze)), #DCF8F2 calc(var(--r) + 0.072 * var(--haze)), #D4F7F1 calc(var(--r) + 0.096 * var(--haze)), #CDF5F0 calc(var(--r) + 0.120 * var(--haze)), #C2F2F0 calc(var(--r) + 0.156 * var(--haze)), #B6EEF1 calc(var(--r) + 0.192 * var(--haze)), #A9E9F1 calc(var(--r) + 0.228 * var(--haze)), #9BE4F2 calc(var(--r) + 0.264 * var(--haze)), #8FDDF2 calc(var(--r) + 0.300 * var(--haze)), #85D5F2 calc(var(--r) + 0.332 * var(--haze)), #7ACAF3 calc(var(--r) + 0.364 * var(--haze)), #70BCF3 calc(var(--r) + 0.396 * var(--haze)), #66AEF4 calc(var(--r) + 0.428 * var(--haze)), #5C9FF4 calc(var(--r) + 0.460 * var(--haze)), #528EF3 calc(var(--r) + 0.492 * var(--haze)), #4779F1 calc(var(--r) + 0.524 * var(--haze)), #3C64ED calc(var(--r) + 0.556 * var(--haze)), #3351E8 calc(var(--r) + 0.588 * var(--haze)), #2C44E2 calc(var(--r) + 0.620 * var(--haze)), #263AD5FC calc(var(--r) + 0.656 * var(--haze)), #2032BEF5 calc(var(--r) + 0.692 * var(--haze)), #1C2BA2E9 calc(var(--r) + 0.728 * var(--haze)), #172586DB calc(var(--r) + 0.764 * var(--haze)), #14206FCC calc(var(--r) + 0.800 * var(--haze)), #101A59AC calc(var(--r) + 0.840 * var(--haze)), #0D134178 calc(var(--r) + 0.880 * var(--haze)), #0A0E2D3F calc(var(--r) + 0.920 * var(--haze)), #080A1E12 calc(var(--r) + 0.960 * var(--haze)), #07081800 calc(var(--r) + 1.000 * var(--haze))); }
+/* The light rises over the footer's whole way into view, easing in and out, so it never outruns the page
+   or stops dead. NightFooter.vue does the same for browsers without scroll timelines. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .night .daybreak { view-timeline: --daybreak block; }
+    .night .daybreak .day { will-change: transform; animation: night-daybreak cubic-bezier(0.37, 0, 0.63, 1) both; animation-timeline: --daybreak; animation-range: entry; }
+  }
+}
+@keyframes night-daybreak { from { transform: translateY(60%); } to { transform: translateY(0); } }
 .night .daybreak .name { color: #070818; }
 .night .daybreak .name:focus-visible { outline-color: #070818; }
 
